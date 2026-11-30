@@ -129,7 +129,7 @@ namespace GRAL_2001
         private ulong resumeCounterAddress;
         private const long InitialStepBudget = 8;
         private readonly Dictionary<string, long> stepBudget = new Dictionary<string, long>(StringComparer.Ordinal);
-        // Phases whose budget of 1 still overran the target: their ranges are sized by AdaptLaunch again.
+        // Phases whose budget of 1 still took longer than half of max_kernel_ms: their ranges are sized by AdaptLaunch again.
         private readonly HashSet<string> resumePartSizing = new HashSet<string>(StringComparer.Ordinal);
         private readonly byte[] transfer = new byte[TransferBytes];
 
@@ -696,19 +696,19 @@ namespace GRAL_2001
             !ResumeActive ? 0 : fixedStepBudget > 0 ? fixedStepBudget : stepBudget.TryGetValue(phase, out long budget) ? budget : InitialStepBudget;
 
         /// <summary>
-        /// The budget for the next launch of the same range, aiming at half of max_kernel_ms: it shrinks in proportion after a slow
-        /// launch and grows at most twofold after a fast one. Round 0 of a full-size range (every particle active) also sets the
-        /// budget the next range starts with; it keeps a growth only when at least half of the particles paused.
+        /// The budget for the next launch of the same range, aiming at a sixteenth of max_kernel_ms (at least 2.5 ms, at most half),
+        /// because the time per step of the last paused particles can rise severalfold from one launch to the next: it shrinks in
+        /// proportion after a slow launch and grows at most twofold after a fast one. Round 0 of a full-size range (every particle
+        /// active) also sets the budget the next range starts with; it keeps a growth only when at least half of the particles paused.
         /// </summary>
         private long AdaptStepBudget(string phase, long current, bool store, long part, long unfinished)
         {
             if (fixedStepBudget > 0) return current;
-            double elapsed = lastKernelMs, target = 0.5 * maxKernelMs;
+            double elapsed = lastKernelMs, target = Math.Min(0.5 * maxKernelMs, Math.Max(maxKernelMs / 16.0, 2.5));
             long next = current;
-            if (elapsed > maxKernelMs) metrics["launches_over_max_kernel_ms"] = (long)metrics["launches_over_max_kernel_ms"] + 1;
             if (elapsed > target)
             {
-                if (current == 1) resumePartSizing.Add(phase);
+                if (current == 1 && elapsed > 0.5 * maxKernelMs) resumePartSizing.Add(phase);
                 next = Math.Max(1, (long)(current * target / elapsed));
             }
             else if (unfinished > 0 && elapsed < 0.5 * target)
@@ -1732,6 +1732,7 @@ namespace GRAL_2001
                             elapsed += Launch(function, part, args, block);
                             long unfinished = ReadResumeCounter();
                             if (round == 0 && partSizing) AdaptLaunch(phase, part);
+                            else if (adaptiveLaunch && lastKernelMs > maxKernelMs) metrics["launches_over_max_kernel_ms"] = (long)metrics["launches_over_max_kernel_ms"] + 1;
                             budget = AdaptStepBudget(phase, budget, round == 0 && fullRange, part, unfinished);
                             if (unfinished == 0) break;
                             Add("resume_launches", 1);
