@@ -5,7 +5,7 @@ Run with Python 3.9+ and a published GRAL build:
 Use --backend cuda for NVIDIA. It needs a working GPU runtime; the GPU does not need the display watchdog,
 because INU_GPU_RESUME_STEP_BUDGET and INU_GPU_FORCE_ADAPTIVE force the pauses.
 The project is the transient flat-terrain case of test_flow_overlap.py (three situations with residual particles),
-with fixed seeds and reproducible sums. Rerun it after every change of gpu/tools/generated.pristine.cu.
+with fixed seeds and reproducible sums. Rerun it after every change of the kernel.
 """
 import argparse
 import hashlib

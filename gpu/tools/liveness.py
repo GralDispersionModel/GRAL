@@ -2,8 +2,8 @@
 
 Why: the translator hoisted every C# local to the top of the function. The compiler of the unchanged kernel still sees
 that a step temporary is dead at the step-loop head. Saving such a temporary at the pause point would make it live
-through the whole loop; v1 save-all raised the fresh kernel's local memory from 320 to 2688 bytes and made the
-unpaused run about 2.5x slower. Only the locals that are live at the loop head (MOVE_FORWARD) are saved and restored.
+through the whole loop (saving all of them made the unpaused run about 2.5x slower). Only the locals that are live
+at the loop head (MOVE_FORWARD) are saved and restored.
 
 How: the function body (after the hoisted declarations) is parsed into statements (blocks, if/else, for, while,
 goto/labels, return, break, continue, expression statements) and a control-flow graph; a standard backward dataflow
@@ -217,8 +217,3 @@ def live_at_head(lines, names, label='MOVE_FORWARD'):
                 live_in[v] = new
                 changed = True
     return live_in[g.labels[label]]
-
-
-def dead_locals(lines, names):
-    live = live_at_head(lines, names)
-    return {n: 'dead' for n in names if n not in live}

@@ -225,11 +225,11 @@ Arr<double,1> YCoord;
 Arr<float,2> Z0Gral;
 Arr<float,2> Z0Gramm;
 Arr<float,1> ZCoord;
-unsigned int RnGSeed1; unsigned int RnGSeed2; Arr<int,1> GridRecStart; Arr<int,1> GridRecList; int GridRecRow; bool TraceEnabled; Arr<double,2> Trace; Arr<int,1> TraceIds; Arr<double,3> StepTrace; Arr<double,2> ResidualTrace; Arr<double,2> ParticleReceptorScratch; Arr<int,2> ParticleSliceScratch; Arr<unsigned char,2> ParticleResume; int ResumeStepBudget; int ParticleWindowFirst; int DeviceError; int DeviceErrorPhase; int DeviceErrorParticle; };
-extern "C" {__device__ State P;}
+unsigned int RnGSeed1; unsigned int RnGSeed2; Arr<int,1> GridRecStart; Arr<int,1> GridRecList; int GridRecRow; bool TraceEnabled; Arr<double,2> Trace; Arr<int,1> TraceIds; Arr<double,3> StepTrace; Arr<double,2> ResidualTrace; Arr<double,2> ParticleReceptorScratch; Arr<int,2> ParticleSliceScratch; /*resume{*/Arr<unsigned char,2> ParticleResume; int ResumeStepBudget; /*}resume*/int ParticleWindowFirst; int DeviceError; int DeviceErrorPhase; int DeviceErrorParticle; };
+extern "C" {__device__ State P;}/*resume{*/
 // Resumable kernel: number of particles that paused in the last launch (the host clears it before each launch),
 // and the bytes per launch slot of State.ParticleResume (make_resumable.py).
-extern "C" {__device__ unsigned int gral_resume_unfinished;__device__ int gral_resume_row_bytes=460;}
+extern "C" {__device__ unsigned int gral_resume_unfinished;__device__ int gral_resume_row_bytes=460;}/*}resume*/
 // GPU-only bound for the wet-deposition droplet drift loop (no CPU equivalent); code 3 aborts the run instead of stalling the kernel.
 #define GRAL_DROP_DRIFT_MAX_ITER 1000000u
 __device__ void RecordDeviceError(int code,int phase,int id){if(atomicCAS(&P.DeviceError,0,code)==0){P.DeviceErrorPhase=phase;P.DeviceErrorParticle=id;}}
@@ -737,8 +737,8 @@ Tuple2<float,float> tuple_tmp_1{};
 Tuple4<float,float,float,int> tuple_tmp_2{};
 Tuple2<float,float> tuple_tmp_3{};
 Tuple4<float,float,float,int> tuple_tmp_4{};
-int trace_slot=-1;if(P.TraceEnabled && P.TraceIds.p){for(int qi=0;qi<P.TraceIds.d[0];qi++)if(P.TraceIds[qi]==nteil)trace_slot=qi;}
-// Resumable kernel (v1, make_resumable.py): the status of launch slot rs_s is done by default. A paused particle
+int trace_slot=-1;if(P.TraceEnabled && P.TraceIds.p){for(int qi=0;qi<P.TraceIds.d[0];qi++)if(P.TraceIds[qi]==nteil)trace_slot=qi;}/*resume{*/
+// Resumable kernel (make_resumable.py): the status of launch slot rs_s is done by default. A paused particle
 // (1 = at the step-loop head, 3 = at the reflection-loop head) recomputes its run constants, restores its saved
 // locals and its scratch rows (same slot, not cleared) and continues where it paused.
 const int rs_budget=P.ResumeStepBudget;int rs_work=0;
@@ -962,7 +962,7 @@ m_z_3=rs_u[1u*rs_c+rs_s];
 rs_refl=true;
 }
 kko_63 = ParticleScratchRow<false>(P.ParticleSliceScratch,P.NS);ReceptorConcentration_65 = ParticleScratchRow<false>(P.ParticleReceptorScratch,receptorCount_64);
-goto MOVE_FORWARD;}}
+goto MOVE_FORWARD;}}/*}resume*/
 
 
 
@@ -1355,7 +1355,7 @@ TerrainStepAllowed_167 = true;
 ObLength_168 = 0;
 Ustern_169 = 0;
 MOVE_FORWARD: ;
-while (rs_refl || (timestep_number_76 <= Max_Loops_101)) {
+while (/*resume{*/rs_refl || (/*}resume*/timestep_number_76 <= Max_Loops_101/*resume{*/)/*}resume*/) {/*resume{*/
 if(rs_refl){rs_refl=false;goto RS_REFLECT;}
 if(rs_budget>0&&++rs_work>rs_budget){
 rs_d[0u*rs_c+rs_s]=xcoord_nteil_7;
@@ -1440,7 +1440,7 @@ rs_i[16u*rs_c+rs_s]=depo_reflection_counter_166;
 rs_i[17u*rs_c+rs_s]=TerrainStepAllowed_167?1:0;
 rs_u[0u*rs_c+rs_s]=m_w_2;
 rs_u[1u*rs_c+rs_s]=m_z_3;
-rs_st[rs_s]=1;atomicAdd(&gral_resume_unfinished,1u);return;}
+rs_st[rs_s]=1;atomicAdd(&gral_resume_unfinished,1u);return;}/*}resume*/
 {++timestep_number_76;if(trace_slot>=0 && timestep_number_76<=P.StepTrace.d[1]){P.StepTrace[trace_slot][timestep_number_76-1][0]=xcoord_nteil_7;P.StepTrace[trace_slot][timestep_number_76-1][1]=ycoord_nteil_8;P.StepTrace[trace_slot][timestep_number_76-1][2]=zcoord_nteil_9;P.StepTrace[trace_slot][timestep_number_76-1][3]=auszeit_87;P.StepTrace[trace_slot][timestep_number_76-1][4]=idt_86;P.StepTrace[trace_slot][timestep_number_76-1][5]=velxold_122;P.StepTrace[trace_slot][timestep_number_76-1][6]=velyold_123;P.StepTrace[trace_slot][timestep_number_76-1][7]=velzold_124;P.StepTrace[trace_slot][timestep_number_76-1][8]=m_w_2;P.StepTrace[trace_slot][timestep_number_76-1][9]=m_z_3;P.StepTrace[trace_slot][timestep_number_76-1][10]=FFCellX_39;P.StepTrace[trace_slot][timestep_number_76-1][11]=FFCellY_40;P.StepTrace[trace_slot][timestep_number_76-1][12]=IndexK_114;P.StepTrace[trace_slot][timestep_number_76-1][13]=ObLength_168;P.StepTrace[trace_slot][timestep_number_76-1][14]=roughZ0_118;P.StepTrace[trace_slot][timestep_number_76-1][15]=windge_115;}}
 xcoord_nteil_Prev_170 = xcoord_nteil_7;
 ycoord_nteil_Prev_171 = ycoord_nteil_8;
@@ -2037,9 +2037,9 @@ goto REMOVE_PARTICLE;
 goto MOVE_TO_CONCENTRATIONCALCULATION;
 }
 reflexion_flag_66 = (0);
-back_247 = 1;
-RS_REFLECT: ;
-while (back_247 == 1) {
+back_247 = 1;/*resume{*/
+RS_REFLECT: ;/*}resume*/
+while (back_247 == 1) {/*resume{*/
 if(rs_budget>0&&++rs_work>rs_budget){
 rs_d[0u*rs_c+rs_s]=xcoord_nteil_7;
 rs_d[1u*rs_c+rs_s]=ycoord_nteil_8;
@@ -2135,7 +2135,7 @@ rs_i[17u*rs_c+rs_s]=TerrainStepAllowed_167?1:0;
 rs_i[18u*rs_c+rs_s]=back_247;
 rs_u[0u*rs_c+rs_s]=m_w_2;
 rs_u[1u*rs_c+rs_s]=m_z_3;
-rs_st[rs_s]=3;atomicAdd(&gral_resume_unfinished,1u);return;}
+rs_st[rs_s]=3;atomicAdd(&gral_resume_unfinished,1u);return;}/*}resume*/
 xsi_97 = xcoord_nteil_7 - IKOOAGRAL_61;
 eta_98 = ycoord_nteil_8 - JKOOAGRAL_62;
 xsi1_99 = xcoord_nteil_7 - P.GrammWest;
@@ -2515,8 +2515,8 @@ depoCellH_299 = P.DZK[depoIndexK_300];if(!gral_drop_finite(depoX_296,depoY_297,d
 }
 depoTime_305 = (float)(depoCellH_299) * 4 / depoVelVertical_304;if(!gral_drop_finite(depoX_296,depoY_297,depoZcoord_309,depoU_306,depoV_307,depoZ_308,depoAH_310,depoCellH_299,depoTime_305,depoVelVertical_304,depoEpsilonW_298,depo1stCell_303)){RecordDeviceError(2,1,nteil);return;}
 }
-}
-rs_work+=(int)(depoDriftIter>>10);
+}/*resume{*/
+rs_work+=(int)(depoDriftIter>>10);/*}resume*/
 depoiko_311 = cs_cast<int>(((depoX_296 - IKOOAGRAL_61) * ConcGridXRez_47)) + 1;
 depojko_312 = cs_cast<int>(((depoY_297 - JKOOAGRAL_62) * ConcGridYRez_48)) + 1;
 if ((depoiko_311 >= P.NXL) || (depoiko_311 < 2) || (depojko_312 >= P.NYL) || (depojko_312 < 2)) {
@@ -2953,8 +2953,8 @@ Tuple2<float,float> tuple_tmp_1{};
 Tuple4<float,float,float,int> tuple_tmp_2{};
 Tuple2<float,float> tuple_tmp_3{};
 Tuple4<float,float,float,int> tuple_tmp_4{};
-int trace_slot=(P.TraceEnabled && P.ResidualTrace.p && trace_index>=0 && trace_index<P.ResidualTrace.d[0])?trace_index:-1;
-// Resumable kernel (v1, make_resumable.py): the status of launch slot rs_s is done by default. A paused particle
+int trace_slot=(P.TraceEnabled && P.ResidualTrace.p && trace_index>=0 && trace_index<P.ResidualTrace.d[0])?trace_index:-1;/*resume{*/
+// Resumable kernel (make_resumable.py): the status of launch slot rs_s is done by default. A paused particle
 // (1 = at the step-loop head, 3 = at the reflection-loop head) recomputes its run constants, restores its saved
 // locals and its scratch rows (same slot, not cleared) and continues where it paused.
 const int rs_budget=P.ResumeStepBudget;int rs_work=0;
@@ -3090,7 +3090,7 @@ m_z_8=rs_u[1u*rs_c+rs_s];
 rs_refl=true;
 }
 kko_45 = ParticleScratchRow<false>(P.ParticleSliceScratch,P.NS);ReceptorConcentration_47 = ParticleScratchRow<false>(P.ParticleReceptorScratch,receptorCount_46);
-goto MOVE_FORWARD;}}
+goto MOVE_FORWARD;}}/*}resume*/
 
 
 
@@ -3260,7 +3260,7 @@ Max_Loops_105 = cs_cast<int>((3E6 + gral_min((double)(9.7E7),(double)(gral_max((
 ObLength_106 = 0;
 Ustern_107 = 0;
 MOVE_FORWARD: ;
-while (rs_refl || (timestep_number_104 <= Max_Loops_105)) {
+while (/*resume{*/rs_refl || (/*}resume*/timestep_number_104 <= Max_Loops_105/*resume{*/)/*}resume*/) {/*resume{*/
 if(rs_refl){rs_refl=false;goto RS_REFLECT;}
 if(rs_budget>0&&++rs_work>rs_budget){
 rs_d[0u*rs_c+rs_s]=xcoord_nteil_12;
@@ -3300,7 +3300,7 @@ rs_i[12u*rs_c+rs_s]=timestep_number_104;
 rs_i[13u*rs_c+rs_s]=Max_Loops_105;
 rs_u[0u*rs_c+rs_s]=m_w_7;
 rs_u[1u*rs_c+rs_s]=m_z_8;
-rs_st[rs_s]=1;atomicAdd(&gral_resume_unfinished,1u);return;}
+rs_st[rs_s]=1;atomicAdd(&gral_resume_unfinished,1u);return;}/*}resume*/
 {++timestep_number_104;}
 xcoord_nteil_Prev_108 = xcoord_nteil_12;
 ycoord_nteil_Prev_109 = ycoord_nteil_13;
@@ -3490,9 +3490,9 @@ velyold_100 = vely_144;
 {xcoord_nteil_12 += idt_62 * UXint_88 + corx_132;}
 {ycoord_nteil_13 += idt_62 * UYint_89 + cory_133;}
 reflexion_flag_49 = (0);
-back_145 = 1;
-RS_REFLECT: ;
-while (back_145 == 1) {
+back_145 = 1;/*resume{*/
+RS_REFLECT: ;/*}resume*/
+while (back_145 == 1) {/*resume{*/
 if(rs_budget>0&&++rs_work>rs_budget){
 rs_d[0u*rs_c+rs_s]=xcoord_nteil_12;
 rs_d[1u*rs_c+rs_s]=ycoord_nteil_13;
@@ -3545,7 +3545,7 @@ rs_i[13u*rs_c+rs_s]=Max_Loops_105;
 rs_i[14u*rs_c+rs_s]=back_145;
 rs_u[0u*rs_c+rs_s]=m_w_7;
 rs_u[1u*rs_c+rs_s]=m_z_8;
-rs_st[rs_s]=3;atomicAdd(&gral_resume_unfinished,1u);return;}
+rs_st[rs_s]=3;atomicAdd(&gral_resume_unfinished,1u);return;}/*}resume*/
 xsi_73 = xcoord_nteil_12 - IKOOAGRAL_43;
 eta_74 = ycoord_nteil_13 - JKOOAGRAL_44;
 xsi1_75 = xcoord_nteil_12 - P.GrammWest;
@@ -3887,8 +3887,8 @@ depoCellH_189 = P.DZK[depoIndexK_190];if(!gral_drop_finite(depoX_186,depoY_187,d
 }
 depoTime_195 = (float)(depoCellH_189) * 4 / depoVelVertical_194;if(!gral_drop_finite(depoX_186,depoY_187,depoZcoord_199,depoU_196,depoV_197,depoZ_198,depoAH_200,depoCellH_189,depoTime_195,depoVelVertical_194,depoEpsilonW_188,depo1stCell_193)){RecordDeviceError(2,2,trace_index);return;}
 }
-}
-rs_work+=(int)(depoDriftIter>>10);
+}/*resume{*/
+rs_work+=(int)(depoDriftIter>>10);/*}resume*/
 depoiko_201 = cs_cast<int>(((depoX_186 - IKOOAGRAL_43) * ConcGridXRez_31)) + 1;
 depojko_202 = cs_cast<int>(((depoY_187 - JKOOAGRAL_44) * ConcGridYRez_32)) + 1;
 if ((depoiko_201 >= P.NXL) || (depoiko_201 < 2) || (depojko_202 >= P.NYL) || (depojko_202 < 2)) {
@@ -4195,5 +4195,4 @@ return (x1 * x1);
 extern "C" __global__ void gral_fresh(int first,int count){int q=blockIdx.x*blockDim.x+threadIdx.x;if(q<count){Zeitschleife_Calculate(first+q);}}
 extern "C" __global__ void gral_residual(int count,int trace_base,const int* i,const int* j,const int* k,const int* sg,const float* conc,const int* split){int q=blockIdx.x*blockDim.x+threadIdx.x;if(q<count)ZeitschleifeNonSteadyState_ParticleDriver(i[q],j[q],k[q],sg[q],conc[q],split[q],trace_base+q);}
 extern "C" __global__ void gral_state_size(unsigned long long* result){*result=sizeof(State);}
-extern "C" __global__ void gral_resume_layout(int* result){*result=gral_resume_row_bytes;}
 

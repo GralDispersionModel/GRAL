@@ -33,7 +33,6 @@ namespace GRAL_2001
         private static readonly string[] AllOutputs = Outputs.Concat(new[] { "Depo_conz", "Conz3dp", "Conz3dm", "ConzSsum", "LogReflexions", "Log_Timesteps" }).ToArray();
         private static readonly string[] ParticleArrays = { "SourceType", "Xcoord", "YCoord", "ZCoord", "ParticleMass", "ParticleSG", "ParticleSource", "ParticleMode", "ParticleVdep", "ParticleVsed" };
         private static readonly string[] ResidualArrays = { "_resI", "_resJ", "_resK", "_resSG", "_resConc", "_resSplit" };
-        // ParticleResume: the saved state of paused particles (resumable kernel), one row of resumeRowBytes per launch slot.
         private static readonly string[] ScratchArrays = { "ParticleReceptorScratch", "ParticleSliceScratch", "ParticleResume" };
         private static readonly string[] WindowArrays = ParticleArrays.Concat(ResidualArrays).Concat(ScratchArrays).ToArray();
         private static readonly HashSet<string> ValidatedArrays = new HashSet<string> { "TransientDepoMode", "ParticleMode", "DecayRate", "TransientDepoVdep", "TransientDepoVsed", "ParticleVdep", "ParticleVsed", "WetDepoDropVelocity", "DZK" };
@@ -121,20 +120,16 @@ namespace GRAL_2001
         private long residualTraceBase, deviceBudget, windowReserve, maxKernelMs;
         private (long Base, long Count)? residualErrorMapping;
         private bool executionFailed, adaptiveLaunch;
-        // Resumable kernel (generated.cu, make_resumable.py): a particle pauses at the head of its step loop after
-        // ResumeStepBudget steps, saves its locals in ParticleResume and continues in the next launch of the same range.
-        // The host relaunches a range with the same arguments until no particle paused (gral_resume_unfinished = 0).
-        // It is active only with GPU.txt resumable_kernel = 1 and the adaptive launch sizing (a watchdog GPU), where the step
-        // budget is learned per phase to keep launches near half of max_kernel_ms. Elsewhere the budget is 0: the kernel never
-        // pauses, the resume buffer is a 1-byte placeholder and the HIP specialization removes the resume code.
-        // INU_GPU_RESUME_STEP_BUDGET (developer variable) fixes the budget, also without the watchdog.
+        // Resumable kernel (gpu/tools/make_resumable.py): after ResumeStepBudget steps a particle saves its locals in its row of
+        // ParticleResume and pauses; the host relaunches the range with the same arguments until none paused. Active with
+        // resumable_kernel = 1 and the watchdog launch sizing, or with INU_GPU_RESUME_STEP_BUDGET; otherwise the budget is 0.
         private bool resumable;
         private int resumeRowBytes;
         private long fixedStepBudget;
         private ulong resumeCounterAddress;
         private const long InitialStepBudget = 8;
         private readonly Dictionary<string, long> stepBudget = new Dictionary<string, long>(StringComparer.Ordinal);
-        // Phases whose budget reached 1 and still overran the target: their ranges are sized again by AdaptLaunch.
+        // Phases whose budget of 1 still overran the target: their ranges are sized by AdaptLaunch again.
         private readonly HashSet<string> resumePartSizing = new HashSet<string>(StringComparer.Ordinal);
         private readonly byte[] transfer = new byte[TransferBytes];
 
@@ -378,7 +373,6 @@ namespace GRAL_2001
             if (specializationSteps.Contains("ints"))
             {
                 foreach (string name in specializedInts) Literal(name, IntText(I(name)), I(name).ToString(CultureInfo.InvariantCulture));
-                // Without pauses (no watchdog) the resume code drops out; with pauses the budget changes per launch and stays a read.
                 if (!ResumeActive) Literal("ResumeStepBudget", "(0)", "0");
                 if (state.Has("AdaptiveRoughnessMax"))
                 {
@@ -538,7 +532,6 @@ namespace GRAL_2001
         private void SwitchModule(byte[] image)
         {
             IntPtr oldModule = module, oldFresh = fnFresh, oldResidual = fnResidual, oldFinalize = fnReproFinalize;
-            int oldRowBytes = resumeRowBytes;
             ulong oldState = stateAddress, oldTrap = hipTrapAddress, oldStatus = hipStatusAddress, oldRepro = reproAddress, oldResume = resumeCounterAddress;
             var oldResources = new Dictionary<string, Dictionary<string, int>>(kernelResources);
             try
@@ -556,7 +549,7 @@ namespace GRAL_2001
                     catch (GpuCudaException unload) { log("Could not unload the rejected GPU module: " + unload.Message); }
                 }
                 module = oldModule; fnFresh = oldFresh; fnResidual = oldResidual; fnReproFinalize = oldFinalize;
-                stateAddress = oldState; hipTrapAddress = oldTrap; hipStatusAddress = oldStatus; reproAddress = oldRepro; resumeCounterAddress = oldResume; resumeRowBytes = oldRowBytes;
+                stateAddress = oldState; hipTrapAddress = oldTrap; hipStatusAddress = oldStatus; reproAddress = oldRepro; resumeCounterAddress = oldResume;
                 kernelResources.Clear();
                 foreach (var pair in oldResources) kernelResources[pair.Key] = pair.Value;
                 throw;
@@ -592,11 +585,8 @@ namespace GRAL_2001
                 long bytes;
                 (stateAddress, bytes) = cuda.Global(module, "P");
                 if (bytes != state.Size) throw new InvalidOperationException("State layout size: " + (cuda.Hip ? "HIP " : "CUDA ") + bytes + ", host " + state.Size);
-                long resumeBytes;
-                (resumeCounterAddress, resumeBytes) = cuda.Global(module, "gral_resume_unfinished");
-                if (resumeBytes != 4) throw new InvalidOperationException("gral_resume_unfinished size: " + resumeBytes);
-                var (rowAddress, rowBytes) = cuda.Global(module, "gral_resume_row_bytes");
-                if (rowBytes != 4) throw new InvalidOperationException("gral_resume_row_bytes size: " + rowBytes);
+                (resumeCounterAddress, _) = cuda.Global(module, "gral_resume_unfinished");
+                var (rowAddress, _) = cuda.Global(module, "gral_resume_row_bytes");
                 int row;
                 cuda.CopyToHost(&row, rowAddress, sizeof(int), "read gral_resume_row_bytes");
                 if (row < 8 || row % 4 != 0) throw new InvalidOperationException("gral_resume_row_bytes: " + row);
@@ -671,7 +661,6 @@ namespace GRAL_2001
             info["device_free_bytes"] = metrics["device_free_bytes"];
             info["device_budget_bytes"] = deviceBudget;
             info["adaptive_launch"] = adaptiveLaunch;
-            info["resume_active"] = ResumeActive;
             info["max_kernel_ms"] = maxKernelMs;
             info["host"] = ".NET " + Environment.Version;
             info["startup_ms"] = startupMs;
@@ -696,11 +685,7 @@ namespace GRAL_2001
             metrics["launches_over_max_kernel_ms"] = 0L; metrics["slow_launches"] = new List<object>();
             resumable = GpuSettings.Value("resumable_kernel") == "1";
             fixedStepBudget = long.TryParse(Environment.GetEnvironmentVariable("INU_GPU_RESUME_STEP_BUDGET"), NumberStyles.None, CultureInfo.InvariantCulture, out long fixedBudget) && fixedBudget > 0 ? Math.Min(fixedBudget, Int32Max) : 0;
-            stepBudget.Clear();
-            resumePartSizing.Clear();
-            metrics["resumable_kernel"] = resumable; metrics["resume_active"] = ResumeActive; metrics["resume_row_bytes"] = (long)(ResumeActive ? resumeRowBytes : 0);
-            metrics["resume_launches"] = 0L; metrics["resume_rounds_max"] = 0L; metrics["resume_unfinished_peak"] = 0L;
-            metrics["resume_step_budget_min"] = null; metrics["resume_step_budget_max"] = null; metrics["resume_step_budget_final"] = new Dictionary<string, long>();
+            metrics["resumable_kernel"] = resumable; metrics["resume_active"] = ResumeActive; metrics["resume_launches"] = 0L;
         }
 
         /// <summary>The resumable kernel pauses particles in this run (resumable_kernel = 1 and watchdog launch sizing, or a fixed budget).</summary>
@@ -711,25 +696,16 @@ namespace GRAL_2001
             !ResumeActive ? 0 : fixedStepBudget > 0 ? fixedStepBudget : stepBudget.TryGetValue(phase, out long budget) ? budget : InitialStepBudget;
 
         /// <summary>
-        /// Adaptive (watchdog) launches only: the budget for the next launch of the same range, scaled to keep launches near half
-        /// of max_kernel_ms. A launch takes about budget x the step cost of its slowest warps, so the budget shrinks in proportion
-        /// after a slow launch and grows at most twofold after a fast launch that the budget limited. Only the first launch of a
-        /// full-size range, when every particle is active, sets the learned budget of the phase (the start of the next range), and
-        /// it stores growth only when at least half of the particles used the whole budget, so a few long particles in a fast
-        /// launch do not raise it. Later launches run fewer particles and only set the budget of the rest of their own range.
-        /// When the budget is 1 and a launch still takes longer than the target, the next ranges of the phase are sized again.
+        /// The budget for the next launch of the same range, aiming at half of max_kernel_ms: it shrinks in proportion after a slow
+        /// launch and grows at most twofold after a fast one. Round 0 of a full-size range (every particle active) also sets the
+        /// budget the next range starts with; it keeps a growth only when at least half of the particles paused.
         /// </summary>
-        private long AdaptStepBudget(string phase, long current, long round, bool store, long part, long unfinished)
+        private long AdaptStepBudget(string phase, long current, bool store, long part, long unfinished)
         {
             if (fixedStepBudget > 0) return current;
             double elapsed = lastKernelMs, target = 0.5 * maxKernelMs;
             long next = current;
-            if (elapsed > maxKernelMs)
-            {
-                metrics["launches_over_max_kernel_ms"] = (long)metrics["launches_over_max_kernel_ms"] + 1;
-                var slow = (List<object>)metrics["slow_launches"];
-                if (slow.Count < 16) slow.Add(new Dictionary<string, object> { { "phase", phase }, { "step_budget", current }, { "round", round }, { "part", part }, { "device_ms", Math.Round(elapsed, 1) } });
-            }
+            if (elapsed > maxKernelMs) metrics["launches_over_max_kernel_ms"] = (long)metrics["launches_over_max_kernel_ms"] + 1;
             if (elapsed > target)
             {
                 if (current == 1) resumePartSizing.Add(phase);
@@ -737,13 +713,7 @@ namespace GRAL_2001
             }
             else if (unfinished > 0 && elapsed < 0.5 * target)
                 next = Math.Max(current, Math.Min(Int32Max, Math.Min(2 * current, (long)(current * target / Math.Max(elapsed, 1e-3)))));
-            if (store)
-            {
-                stepBudget[phase] = next > current && unfinished < part / 2 ? current : next;
-                metrics["resume_step_budget_final"] = new Dictionary<string, long>(stepBudget);
-            }
-            metrics["resume_step_budget_min"] = metrics["resume_step_budget_min"] is long low ? Math.Min(low, next) : next;
-            metrics["resume_step_budget_max"] = metrics["resume_step_budget_max"] is long high ? Math.Max(high, next) : next;
+            if (store) stepBudget[phase] = next > current && unfinished < part / 2 ? current : next;
             return next;
         }
 
@@ -775,11 +745,7 @@ namespace GRAL_2001
             if (adaptiveLaunch && adaptivePart.TryGetValue(phase, out long part)) adaptivePart[phase] = Math.Max(AdaptiveStartPart, part / 4);
         }
 
-        /// <summary>
-        /// A new situation (init) can be much slower per step: restart the resumable kernel from a quarter of each learned step
-        /// budget, as the launch sizing does with its size. The budget is kept across the Executes of one situation, so a phase
-        /// with one range per Execute (a small residual batch) can still learn it.
-        /// </summary>
+        /// <summary>A new situation can be much slower per step: restart from a quarter of each learned step budget.</summary>
         private void BeginSituation()
         {
             foreach (string phase in stepBudget.Keys.ToList()) stepBudget[phase] = Math.Max(1, stepBudget[phase] / 4);
@@ -1766,11 +1732,8 @@ namespace GRAL_2001
                             elapsed += Launch(function, part, args, block);
                             long unfinished = ReadResumeCounter();
                             if (round == 0 && partSizing) AdaptLaunch(phase, part);
-                            budget = AdaptStepBudget(phase, budget, round, round == 0 && fullRange, part, unfinished);
-                            Peak("resume_unfinished_peak", unfinished);
-                            Peak("resume_rounds_max", round + 1);
+                            budget = AdaptStepBudget(phase, budget, round == 0 && fullRange, part, unfinished);
                             if (unfinished == 0) break;
-                            if (unfinished > part) throw new InvalidOperationException("Resumable kernel: " + unfinished + " paused particles in a launch of " + part);
                             Add("resume_launches", 1);
                             Canceled();
                         }
