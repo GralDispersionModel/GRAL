@@ -454,7 +454,7 @@ namespace GRAL_2001
 
                 vtunx = TS_ExitVelocity * (Program.TS_Y2[Kenn_NTeil] - Program.TS_Y1[Kenn_NTeil]) / Program.TS_Width[Kenn_NTeil];
                 vtuny = TS_ExitVelocity * (Program.TS_X1[Kenn_NTeil] - Program.TS_X2[Kenn_NTeil]) / Program.TS_Width[Kenn_NTeil];
-                tunbe = (float)Math.Sqrt(Program.Pow2(vtunx) + Program.Pow2(vtuny));
+                tunbe = (float)MathF.Sqrt((float)(Program.Pow2(vtunx) + Program.Pow2(vtuny)));
                 tuncos = vtunx / (tunbe + 0.01F);
                 tunsin = vtuny / (tunbe + 0.01F);
                 tunqu = 0;
@@ -1157,8 +1157,8 @@ namespace GRAL_2001
                     //coordinates of the central jet stream
                     xtun += idt * tunx;
                     ytun += idt * tuny;
-                    tuncos = (float)(tunx / (Math.Sqrt(Program.Pow2(tunx) + Program.Pow2(tuny) + 0.001F)));
-                    tunsin = (float)(tuny / (Math.Sqrt(Program.Pow2(tunx) + Program.Pow2(tuny) + 0.001F)));
+                    tuncos = (float)(tunx / (MathF.Sqrt((float)(Program.Pow2(tunx) + Program.Pow2(tuny) + 0.001F))));
+                    tunsin = (float)(tuny / (MathF.Sqrt((float)(Program.Pow2(tunx) + Program.Pow2(tuny) + 0.001F))));
 
                     //lateral widening of jet stream due to decelearation (mass continuity); but no narrowing when acceleration
                     if (tunpao > tunpa)
@@ -1316,7 +1316,7 @@ namespace GRAL_2001
                     }
 
                     //time-step correction to ensure mass-conservation for bending tunnel jets
-                    geschwneu = (float)(Math.Sqrt(Program.Pow2(xneuy - xoldy) + Program.Pow2(yneuy - yoldy)) / idt);
+                    geschwneu = (float)(MathF.Sqrt((float)(Program.Pow2(xneuy - xoldy) + Program.Pow2(yneuy - yoldy))) / idt);
                     if (geschwalt == 0)
                     {
                         geschwalt = geschwneu;
@@ -1951,7 +1951,7 @@ namespace GRAL_2001
 
                 if (auszeit > 3600)
                 {
-                    distanceParticle += (float)Math.Sqrt(Program.Pow2(xcoord_nteil - xcoord_nteil_Prev) + Program.Pow2(ycoord_nteil - ycoord_nteil_Prev));
+                    distanceParticle += (float)MathF.Sqrt((float)(Program.Pow2(xcoord_nteil - xcoord_nteil_Prev) + Program.Pow2(ycoord_nteil - ycoord_nteil_Prev)));
                     distanceParticle *= 0.5F;
                     if (distanceParticle < 0.02F)
                     {

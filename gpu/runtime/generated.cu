@@ -1064,7 +1064,7 @@ TS_ExitTemperature_162 = P.TS_TimeSerTempValues[tempTimeSeriesIndex_165][P.IWET 
 }
 vtunx_131 = TS_ExitVelocity_163 * (P.TS_Y2[Kenn_NTeil_53] - P.TS_Y1[Kenn_NTeil_53]) / P.TS_Width[Kenn_NTeil_53];
 vtuny_132 = TS_ExitVelocity_163 * (P.TS_X1[Kenn_NTeil_53] - P.TS_X2[Kenn_NTeil_53]) / P.TS_Width[Kenn_NTeil_53];
-tunbe_133 = (float)(sqrt((double)(Program_Pow2(vtunx_131) + Program_Pow2(vtuny_132))));
+tunbe_133 = (float)(sqrtf((float)(Program_Pow2(vtunx_131) + Program_Pow2(vtuny_132))));
 tuncos_134 = vtunx_131 / (tunbe_133 + 0.01F);
 tunsin_135 = vtuny_132 / (tunbe_133 + 0.01F);
 tunqu_136 = 0;
@@ -1493,8 +1493,8 @@ tunx_137 = tunpa_116 * tuncos_134 - tunqu_136 * tunsin_135;
 tuny_138 = tunpa_116 * tunsin_135 + tunqu_136 * tuncos_134;
 xtun_17 += idt_86 * tunx_137;
 ytun_18 += idt_86 * tuny_138;
-tuncos_134 = (float)((tunx_137 / (sqrt((double)(Program_Pow2(tunx_137) + Program_Pow2(tuny_138) + 0.001F)))));
-tunsin_135 = (float)((tuny_138 / (sqrt((double)(Program_Pow2(tunx_137) + Program_Pow2(tuny_138) + 0.001F)))));
+tuncos_134 = (float)((tunx_137 / (sqrtf((float)(Program_Pow2(tunx_137) + Program_Pow2(tuny_138) + 0.001F)))));
+tunsin_135 = (float)((tuny_138 / (sqrtf((float)(Program_Pow2(tunx_137) + Program_Pow2(tuny_138) + 0.001F)))));
 if (tunpao_216 > tunpa_116) {
 tunbreit_140 = tunbreitalt_139 * (gral_abs((float)(tunpao_216 / (tunpa_116 + 0.01F))));
 }
@@ -1576,7 +1576,7 @@ if ((P.CUTK[FFCellX_39][FFCellY_40] + P.CUTK[FFCellXPrev_173][FFCellYPrev_174]) 
 {zcoord_nteil_9 += (AHint_81 - AHintold_82);}
 }
 }
-geschwneu_161 = (float)((sqrt((double)(Program_Pow2(xneuy_143 - xoldy_227) + Program_Pow2(yneuy_144 - yoldy_228))) / idt_86));
+geschwneu_161 = (float)((sqrtf((float)(Program_Pow2(xneuy_143 - xoldy_227) + Program_Pow2(yneuy_144 - yoldy_228))) / idt_86));
 if (geschwalt_160 == 0) {
 geschwalt_160 = geschwneu_161;
 }
@@ -2004,7 +2004,7 @@ goto REMOVE_PARTICLE;
 }
 }
 if (auszeit_87 > 3600) {
-distanceParticle_108 += (float)(sqrt((double)(Program_Pow2(xcoord_nteil_7 - xcoord_nteil_Prev_170) + Program_Pow2(ycoord_nteil_8 - ycoord_nteil_Prev_171))));
+distanceParticle_108 += (float)(sqrtf((float)(Program_Pow2(xcoord_nteil_7 - xcoord_nteil_Prev_170) + Program_Pow2(ycoord_nteil_8 - ycoord_nteil_Prev_171))));
 distanceParticle_108 *= 0.5F;
 if (distanceParticle_108 < 0.02F) {
 goto REMOVE_PARTICLE;
@@ -3157,7 +3157,7 @@ zcoordRelative_175 = zcoord_nteil_14 - AHint_58;
 }
 {
 if (auszeit_63 > 3600) {
-distanceParticle_83 += (float)(sqrt((double)(Program_Pow2(xcoord_nteil_12 - xcoord_nteil_Prev_108) + Program_Pow2(ycoord_nteil_13 - ycoord_nteil_Prev_109))));
+distanceParticle_83 += (float)(sqrtf((float)(Program_Pow2(xcoord_nteil_12 - xcoord_nteil_Prev_108) + Program_Pow2(ycoord_nteil_13 - ycoord_nteil_Prev_109))));
 distanceParticle_83 *= 0.5F;
 if (distanceParticle_83 < 0.02F) {
 goto REMOVE_PARTICLE;

@@ -1017,7 +1017,7 @@ namespace GRAL_2001
                 {
                     if (auszeit > 3600)
                     {
-                        distanceParticle += (float)Math.Sqrt(Program.Pow2(xcoord_nteil - xcoord_nteil_Prev) + Program.Pow2(ycoord_nteil - ycoord_nteil_Prev));
+                        distanceParticle += (float)MathF.Sqrt((float)(Program.Pow2(xcoord_nteil - xcoord_nteil_Prev) + Program.Pow2(ycoord_nteil - ycoord_nteil_Prev)));
                         distanceParticle *= 0.5F;
                         if (distanceParticle < 0.02F)
                         {
