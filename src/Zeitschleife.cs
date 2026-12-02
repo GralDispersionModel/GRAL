@@ -154,6 +154,7 @@ namespace GRAL_2001
 
             int reflexion_number = 0; 		  // counter to limit max. number of reflexions
             int timestep_number = 0;         // counter for the time-steps LOG-output
+            int step_reflexions = 0;        // reflections within the recent time step
 
             double decay_rate = Program.DecayRate[Program.ParticleSG[nteil]]; // decay rate for real source group number of this source
 
@@ -547,6 +548,7 @@ namespace GRAL_2001
             while (timestep_number <= Max_Loops)
             {
                 ++timestep_number;
+                step_reflexions = 0;
                 double xcoord_nteil_Prev = xcoord_nteil;
                 double ycoord_nteil_Prev = ycoord_nteil;
                 float zcoord_nteil_Prev = zcoord_nteil;
@@ -1864,6 +1866,11 @@ namespace GRAL_2001
                     {
                         reflexion_flag = Consts.ParticleReflected;
                         reflexion_number++;
+                        //particles trapped between solid walls reflect within one time step without moving on
+                        if (++step_reflexions > 1000)
+                        {
+                            goto REMOVE_PARTICLE;
+                        }
                         //in rare cases, particles get trapped near solid boundaries. Such particles are abandoned after a certain number of reflexions
                         if (reflexion_number > Max_Reflections)
                         {

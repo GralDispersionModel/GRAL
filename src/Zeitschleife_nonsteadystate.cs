@@ -304,6 +304,7 @@ namespace GRAL_2001
 
             int reflexion_number = 0;
             int timestep_number = 0;
+            int step_reflexions = 0;        // reflections within the recent time step
             int Max_Loops = (int)(3E6 + Math.Min(9.7E7,
                 Math.Max(Math.Abs(Program.EtaMaxGral - Program.EtaMinGral), Math.Abs(Program.XsiMaxGral - Program.XsiMinGral)) * 1000)); // max. Loops 1E6 (max. nr. of reflexions) + 2E6 Min + max(x,y)/0.001 
 
@@ -317,6 +318,7 @@ namespace GRAL_2001
             while (timestep_number <= Max_Loops)
             {
                 ++timestep_number;
+                step_reflexions = 0;
                 double xcoord_nteil_Prev = xcoord_nteil;
                 double ycoord_nteil_Prev = ycoord_nteil;
                 float zcoord_nteil_Prev = zcoord_nteil;
@@ -915,6 +917,11 @@ namespace GRAL_2001
                     {
                         reflexion_flag = Consts.ParticleReflected;
                         reflexion_number++;
+                        //particles trapped between solid walls reflect within one time step without moving on
+                        if (++step_reflexions > 1000)
+                        {
+                            goto REMOVE_PARTICLE;
+                        }
                         //in rare cases, particles get trapped near solid boundaries. Such particles are abandoned after a certain number of reflexions
                         if (reflexion_number > Max_Reflections) // reduced number in transient cases
                         {

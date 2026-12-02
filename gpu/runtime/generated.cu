@@ -467,7 +467,7 @@ int TransientGridY_71{};
 int TransientGridZ_72{};
 bool emission_timeseries_73{};
 double Area_cart_74{};
-int reflexion_number_75{};
+int reflexion_number_75{};int step_reflexions_75{};
 int timestep_number_76{};
 double decay_rate_77{};
 float tgesamt_78{};
@@ -1128,7 +1128,7 @@ ObLength_168 = 0;
 Ustern_169 = 0;
 MOVE_FORWARD: ;
 while (timestep_number_76 <= Max_Loops_101) {
-{++timestep_number_76;if(trace_slot>=0 && timestep_number_76<=P.StepTrace.d[1]){P.StepTrace[trace_slot][timestep_number_76-1][0]=xcoord_nteil_7;P.StepTrace[trace_slot][timestep_number_76-1][1]=ycoord_nteil_8;P.StepTrace[trace_slot][timestep_number_76-1][2]=zcoord_nteil_9;P.StepTrace[trace_slot][timestep_number_76-1][3]=auszeit_87;P.StepTrace[trace_slot][timestep_number_76-1][4]=idt_86;P.StepTrace[trace_slot][timestep_number_76-1][5]=velxold_122;P.StepTrace[trace_slot][timestep_number_76-1][6]=velyold_123;P.StepTrace[trace_slot][timestep_number_76-1][7]=velzold_124;P.StepTrace[trace_slot][timestep_number_76-1][8]=m_w_2;P.StepTrace[trace_slot][timestep_number_76-1][9]=m_z_3;P.StepTrace[trace_slot][timestep_number_76-1][10]=FFCellX_39;P.StepTrace[trace_slot][timestep_number_76-1][11]=FFCellY_40;P.StepTrace[trace_slot][timestep_number_76-1][12]=IndexK_114;P.StepTrace[trace_slot][timestep_number_76-1][13]=ObLength_168;P.StepTrace[trace_slot][timestep_number_76-1][14]=roughZ0_118;P.StepTrace[trace_slot][timestep_number_76-1][15]=windge_115;}}
+{++timestep_number_76;step_reflexions_75 = 0;if(trace_slot>=0 && timestep_number_76<=P.StepTrace.d[1]){P.StepTrace[trace_slot][timestep_number_76-1][0]=xcoord_nteil_7;P.StepTrace[trace_slot][timestep_number_76-1][1]=ycoord_nteil_8;P.StepTrace[trace_slot][timestep_number_76-1][2]=zcoord_nteil_9;P.StepTrace[trace_slot][timestep_number_76-1][3]=auszeit_87;P.StepTrace[trace_slot][timestep_number_76-1][4]=idt_86;P.StepTrace[trace_slot][timestep_number_76-1][5]=velxold_122;P.StepTrace[trace_slot][timestep_number_76-1][6]=velyold_123;P.StepTrace[trace_slot][timestep_number_76-1][7]=velzold_124;P.StepTrace[trace_slot][timestep_number_76-1][8]=m_w_2;P.StepTrace[trace_slot][timestep_number_76-1][9]=m_z_3;P.StepTrace[trace_slot][timestep_number_76-1][10]=FFCellX_39;P.StepTrace[trace_slot][timestep_number_76-1][11]=FFCellY_40;P.StepTrace[trace_slot][timestep_number_76-1][12]=IndexK_114;P.StepTrace[trace_slot][timestep_number_76-1][13]=ObLength_168;P.StepTrace[trace_slot][timestep_number_76-1][14]=roughZ0_118;P.StepTrace[trace_slot][timestep_number_76-1][15]=windge_115;}}
 xcoord_nteil_Prev_170 = xcoord_nteil_7;
 ycoord_nteil_Prev_171 = ycoord_nteil_8;
 zcoord_nteil_Prev_172 = zcoord_nteil_9;
@@ -1947,6 +1947,9 @@ goto MOVE_FORWARD;
 if (back_247 > 0) {
 reflexion_flag_66 = (1);
 reflexion_number_75++;
+if (++step_reflexions_75 > 1000) {
+goto REMOVE_PARTICLE;
+}
 if (reflexion_number_75 > Max_Reflections_102) {
 goto REMOVE_PARTICLE;
 }
@@ -2413,7 +2416,7 @@ float velxold_99{};
 float velyold_100{};
 float velzold_101{};
 int depo_reflection_counter_102{};
-int reflexion_number_103{};
+int reflexion_number_103{};int step_reflexions_103{};
 int timestep_number_104{};
 int Max_Loops_105{};
 float ObLength_106{};
@@ -2713,7 +2716,7 @@ ObLength_106 = 0;
 Ustern_107 = 0;
 MOVE_FORWARD: ;
 while (timestep_number_104 <= Max_Loops_105) {
-{++timestep_number_104;}
+{++timestep_number_104;step_reflexions_103 = 0;}
 xcoord_nteil_Prev_108 = xcoord_nteil_12;
 ycoord_nteil_Prev_109 = ycoord_nteil_13;
 zcoord_nteil_Prev_110 = zcoord_nteil_14;
@@ -3092,6 +3095,9 @@ goto MOVE_FORWARD;
 if (back_145 > 0) {
 reflexion_flag_49 = (1);
 reflexion_number_103++;
+if (++step_reflexions_103 > 1000) {
+goto REMOVE_PARTICLE;
+}
 if (reflexion_number_103 > Max_Reflections_77) {
 goto REMOVE_PARTICLE;
 }
