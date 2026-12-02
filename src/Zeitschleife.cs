@@ -683,7 +683,7 @@ namespace GRAL_2001
                         idt = idtt;
                     }
 
-                    Math.Clamp(idt, 0.1F, 4F);
+                    idt = Math.Clamp(idt, 0.02F, 4F);
                     /*
                     idt = (float)Math.Min(idt, 0.5F * Math.Min(Program.GralDx, DXK) / (windge + Math.Sqrt(Program.Pow2(velxold) + Program.Pow2(velyold))));
                     idt = (float)Math.Min(4, idt);
@@ -699,7 +699,7 @@ namespace GRAL_2001
 
                 float alpha = (0.3333F * dcurt - skew / (2 * varw) * (dskew - Program.C0z * eps) - varw * dvarw) / dummyterm;
                 //alpha needs to be bounded to keep algorithm stable
-                Math.Clamp(alpha, -0.1F, 0.1F);
+                alpha = Math.Clamp(alpha, -0.1F, 0.1F);
 
                 /*
                 alpha = (float)Math.Min(alpha, 0.1F);
@@ -721,7 +721,7 @@ namespace GRAL_2001
                 m_w = 18000 * (m_w & 65535) + (m_w >> 16);
                 u_rg = (m_z << 16) + m_w;
                 zahl1 = MathF.Sqrt(-2F * MathF.Log(u1_rg)) * MathF.Sin(Pi2F * (u_rg + 1) * RNG_Const);
-                Math.Clamp(zahl1, -2, 2);
+                zahl1 = Math.Clamp(zahl1, -2, 2);
                 float velz = acc * idt + MathF.Sqrt(Program.C0z * eps * idt) * zahl1 + velzold;
 
                 //******************************************************************************************************************** OETTL, 31 AUG 2016
@@ -756,11 +756,11 @@ namespace GRAL_2001
 
                 if (ObLength >= 0)
                 {
-                    Math.Clamp(velz, -3, 3);
+                    velz = Math.Clamp(velz, -3, 3);
                 }
                 else
                 {
-                    Math.Clamp(velz, -5, 5);
+                    velz = Math.Clamp(velz, -5, 5);
                 }
 
                 //bouyancy effects for plume rise
@@ -1018,7 +1018,7 @@ namespace GRAL_2001
                 float zuff1 = MathF.Sqrt(-2F * MathF.Log(u1_rg)) * MathF.Sin(Pi2F * (u_rg + 1) * RNG_Const);
 
                 //float zuff1 = (float)SimpleRNG.GetNormal();
-                Math.Clamp(zuff1, -2, 2);
+                zuff1 = Math.Clamp(zuff1, -2, 2);
 
                 //random numbers for horizontal turbulent velocities
                 m_z = 36969 * (m_z & 65535) + (m_z >> 16);
@@ -1029,7 +1029,7 @@ namespace GRAL_2001
                 m_w = 18000 * (m_w & 65535) + (m_w >> 16);
                 u_rg = (m_z << 16) + m_w;
                 float zuff2 = MathF.Sqrt(-2F * MathF.Log(u1_rg)) * MathF.Sin(Pi2F * (u_rg + 1) * RNG_Const);
-                Math.Clamp(zuff2, -2, 2);
+                zuff2 = Math.Clamp(zuff2, -2, 2);
 
                 float velX = velxold + UXint;
                 float velY = velyold + UYint;
@@ -1117,7 +1117,7 @@ namespace GRAL_2001
 
                     //maximum time step
                     idt = Program.GralDx / (tunpa + 0.05F) * 0.5F;
-                    Math.Clamp(idt, 0.05F, 0.5F);
+                    idt = Math.Clamp(idt, 0.05F, 0.5F);
 
                     //idt = (float)Math.Min(Program.GralDx / (tunpa + 0.05F) * 0.5F, 0.5);
                     float tunpao = tunpa;

@@ -1215,14 +1215,14 @@ idtt_186 = 0.5F * gral_min((float)(P.GralDx),(float)(FFGridX_41)) / (windge_115 
 if (idtt_186 < idt_86) {
 {idt_86 = idtt_186;}
 }
-{gral_clamp((float)(idt_86),(float)(0.1F),(float)(4.0f));}
+{idt_86 = gral_clamp((float)(idt_86),(float)(0.02F),(float)(4.0f));}
 }
 dummyterm_187 = curt_179 - Program_Pow2(skew_178) / varw_83 - varw2_177;
 if (dummyterm_187 == 0) {
 dummyterm_187 = 0.000001F;
 }
 alpha_188 = (0.3333F * dcurt_185 - skew_178 / (2 * varw_83) * (dskew_180 - P.C0z * eps_175) - varw_83 * dvarw_184) / dummyterm_187;
-gral_clamp((float)(alpha_188),(float)(-0.1F),(float)(0.1F));
+alpha_188 = gral_clamp((float)(alpha_188),(float)(-0.1F),(float)(0.1F));
 beta_189 = (dskew_180 - 2 * skew_178 * alpha_188 - P.C0z * eps_175) / (2 * varw_83);
 gamma_190 = dvarw_184 - varw_83 * alpha_188;
 acc_191 = alpha_188 * Program_Pow2(velzold_124) + beta_189 * velzold_124 + gamma_190;
@@ -1234,7 +1234,7 @@ m_z_3 = 36969 * (m_z_3 & 65535) + (m_z_3 >> 16);
 m_w_2 = 18000 * (m_w_2 & 65535) + (m_w_2 >> 16);
 u_rg_5 = (m_z_3 << 16) + m_w_2;
 zahl1_4 = sqrtf((float)(-2.0f * logf((float)(u1_rg_6)))) * sinf((float)((6.2831855f) * (u_rg_5 + 1) * (2.3283064E-10f)));
-gral_clamp((float)(zahl1_4),(float)(-2),(float)(2));
+zahl1_4 = gral_clamp((float)(zahl1_4),(float)(-2),(float)(2));
 velz_192 = acc_191 * idt_86 + sqrtf((float)(P.C0z * eps_175 * idt_86)) * zahl1_4 + velzold_124;
 if (velz_192 == 0) {
 velz_192 = 0.01F;
@@ -1253,9 +1253,9 @@ if ((P.KKART[FFCellX_39][FFCellY_40 + 1] > _kkart_193) && (IndexK_114 <= P.KKART
 velz_192 += velz_192 / gral_abs((float)(velz_192)) * 0.67F * Program_FloatMax(P.VK[FFCellX_39][FFCellY_40][IndexK_114],0);
 }
 if (ObLength_168 >= 0) {
-gral_clamp((float)(velz_192),(float)(-3),(float)(3));
+velz_192 = gral_clamp((float)(velz_192),(float)(-3),(float)(3));
 } else {
-gral_clamp((float)(velz_192),(float)(-5),(float)(5));
+velz_192 = gral_clamp((float)(velz_192),(float)(-5),(float)(5));
 }
 if (SourceType_54 == (0) && wpHurley_24 > 0) {
 DeltaZHurley_26 = 0;
@@ -1405,7 +1405,7 @@ m_z_3 = 36969 * (m_z_3 & 65535) + (m_z_3 >> 16);
 m_w_2 = 18000 * (m_w_2 & 65535) + (m_w_2 >> 16);
 u_rg_5 = (m_z_3 << 16) + m_w_2;
 zuff1_210 = sqrtf((float)(-2.0f * logf((float)(u1_rg_6)))) * sinf((float)((6.2831855f) * (u_rg_5 + 1) * (2.3283064E-10f)));
-gral_clamp((float)(zuff1_210),(float)(-2),(float)(2));
+zuff1_210 = gral_clamp((float)(zuff1_210),(float)(-2),(float)(2));
 m_z_3 = 36969 * (m_z_3 & 65535) + (m_z_3 >> 16);
 m_w_2 = 18000 * (m_w_2 & 65535) + (m_w_2 >> 16);
 u_rg_5 = (m_z_3 << 16) + m_w_2;
@@ -1414,7 +1414,7 @@ m_z_3 = 36969 * (m_z_3 & 65535) + (m_z_3 >> 16);
 m_w_2 = 18000 * (m_w_2 & 65535) + (m_w_2 >> 16);
 u_rg_5 = (m_z_3 << 16) + m_w_2;
 zuff2_211 = sqrtf((float)(-2.0f * logf((float)(u1_rg_6)))) * sinf((float)((6.2831855f) * (u_rg_5 + 1) * (2.3283064E-10f)));
-gral_clamp((float)(zuff2_211),(float)(-2),(float)(2));
+zuff2_211 = gral_clamp((float)(zuff2_211),(float)(-2),(float)(2));
 velX_212 = velxold_122 + UXint_111;
 velY_213 = velyold_123 + UYint_112;
 {
@@ -1470,7 +1470,7 @@ goto MOVE_FORWARD;
 UXint_111 = UXneu_151;
 UYint_112 = UYneu_152;
 {idt_86 = P.GralDx / (tunpa_116 + 0.05F) * 0.5F;}
-gral_clamp((float)(idt_86),(float)(0.05F),(float)(0.5F));
+idt_86 = gral_clamp((float)(idt_86),(float)(0.05F),(float)(0.5F));
 tunpao_216 = tunpa_116;
 {auszeit_87 += idt_86;}
 windpa_217 = (float)((UXint_111 * tuncos_134 + UYint_112 * tunsin_135));
@@ -2796,7 +2796,7 @@ idtt_124 = 0.5F * gral_min((float)(P.GralDx),(float)(FFGridX_25)) / (windge_92 +
 if (idtt_124 < idt_62) {
 {idt_62 = idtt_124;}
 }
-{gral_clamp((float)(idt_62),(float)(0.1F),(float)(4.0f));}
+{idt_62 = gral_clamp((float)(idt_62),(float)(0.02F),(float)(4.0f));}
 {auszeit_63 += idt_62;}
 if (auszeit_63 >= P.DispTimeSum) {
 TransientConcentration_Conz5dZeitschleifeTransient(reflexion_flag_49,zcoord_nteil_14,AHint_58,mass_real_19,Area_cart_17,idt_62,xsi_73,eta_74,SG_nteil_20);
@@ -2807,7 +2807,7 @@ if (dummyterm_125 == 0) {
 dummyterm_125 = 0.000001F;
 }
 alpha_126 = (0.3333F * dcurt_123 - skew_116 / (2 * varw_60) * (dskew_118 - P.C0z * eps_113) - varw_60 * dvarw_122) / dummyterm_125;
-gral_clamp((float)(alpha_126),(float)(-0.1F),(float)(0.1F));
+alpha_126 = gral_clamp((float)(alpha_126),(float)(-0.1F),(float)(0.1F));
 beta_127 = (dskew_118 - 2 * skew_116 * alpha_126 - P.C0z * eps_113) / (2 * varw_60);
 gamma_128 = dvarw_122 - varw_60 * alpha_126;
 acc_129 = alpha_126 * Program_Pow2(velzold_101) + beta_127 * velzold_101 + gamma_128;
@@ -2819,7 +2819,7 @@ m_z_8 = 36969 * (m_z_8 & 65535) + (m_z_8 >> 16);
 m_w_7 = 18000 * (m_w_7 & 65535) + (m_w_7 >> 16);
 u_rg_10 = (m_z_8 << 16) + m_w_7;
 zahl1_9 = sqrtf((float)(-2.0f * logf((float)(u1_rg_11)))) * sinf((float)((6.2831855f) * (u_rg_10 + 1) * (2.3283064E-10f)));
-gral_clamp((float)(zahl1_9),(float)(-2),(float)(2));
+zahl1_9 = gral_clamp((float)(zahl1_9),(float)(-2),(float)(2));
 velz_130 = acc_129 * idt_62 + sqrtf((float)(P.C0z * eps_113 * idt_62)) * zahl1_9 + velzold_101;
 if (velz_130 == 0) {
 velz_130 = 0.01F;
@@ -2838,9 +2838,9 @@ if ((P.KKART[FFCellX_84][FFCellY_85 + 1] > _kkart_131) && (IndexK_91 <= P.KKART[
 velz_130 += velz_130 / gral_abs((float)(velz_130)) * 0.67F * Program_FloatMax(P.VK[FFCellX_84][FFCellY_85][IndexK_91],0);
 }
 if (ObLength_106 >= 0) {
-gral_clamp((float)(velz_130),(float)(-3),(float)(3));
+velz_130 = gral_clamp((float)(velz_130),(float)(-3),(float)(3));
 } else {
-gral_clamp((float)(velz_130),(float)(-5),(float)(5));
+velz_130 = gral_clamp((float)(velz_130),(float)(-5),(float)(5));
 }
 {zcoord_nteil_14 += (velz_130 + UZint_90) * idt_62;}
 velzold_101 = velz_130;
@@ -2883,7 +2883,7 @@ m_z_8 = 36969 * (m_z_8 & 65535) + (m_z_8 >> 16);
 m_w_7 = 18000 * (m_w_7 & 65535) + (m_w_7 >> 16);
 u_rg_10 = (m_z_8 << 16) + m_w_7;
 zuff1_139 = sqrtf((float)(-2.0f * logf((float)(u1_rg_11)))) * sinf((float)((6.2831855f) * (u_rg_10 + 1) * (2.3283064E-10f)));
-gral_clamp((float)(zuff1_139),(float)(-2),(float)(2));
+zuff1_139 = gral_clamp((float)(zuff1_139),(float)(-2),(float)(2));
 m_z_8 = 36969 * (m_z_8 & 65535) + (m_z_8 >> 16);
 m_w_7 = 18000 * (m_w_7 & 65535) + (m_w_7 >> 16);
 u_rg_10 = (m_z_8 << 16) + m_w_7;
@@ -2892,7 +2892,7 @@ m_z_8 = 36969 * (m_z_8 & 65535) + (m_z_8 >> 16);
 m_w_7 = 18000 * (m_w_7 & 65535) + (m_w_7 >> 16);
 u_rg_10 = (m_z_8 << 16) + m_w_7;
 zuff2_140 = sqrtf((float)(-2.0f * logf((float)(u1_rg_11)))) * sinf((float)((6.2831855f) * (u_rg_10 + 1) * (2.3283064E-10f)));
-gral_clamp((float)(zuff1_139),(float)(-2),(float)(2));
+zuff2_140 = gral_clamp((float)(zuff2_140),(float)(-2),(float)(2));
 velX_141 = velxold_99 + UXint_88;
 velY_142 = velyold_100 + UYint_89;
 velx_143 = velxold_99 - (termp_136 * velxold_99 + termq_137 * velyold_100) * idt_62 + U0int_97 * sqrtf((float)(2 * termp_136 * idt_62)) * zuff1_139 + idt_62 * (DUDX_68 * velX_141 + DUDY_70 * velY_142 + U0int_97 * DSIGUDX_64) + idt_62 * (velxold_99 / U0int_97 * (DSIGUDX_64 * velX_141 + DSIGUDY_65 * velY_142));
