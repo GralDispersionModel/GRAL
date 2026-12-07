@@ -49,7 +49,7 @@ namespace GRAL_2001
             ("GridRecStart","Arr<int,1>"),("GridRecList","Arr<int,1>"),("GridRecRow","int"),
             ("TraceEnabled","bool"),("Trace","Arr<double,2>"),("TraceIds","Arr<int,1>"),("StepTrace","Arr<double,3>"),
             ("ResidualTrace","Arr<double,2>"),("ParticleReceptorScratch","Arr<double,2>"),("ParticleSliceScratch","Arr<int,2>"),
-            ("ParticleWindowFirst","int"),("DeviceError","int"),("DeviceErrorPhase","int"),("DeviceErrorParticle","int")
+            ("ParticleResume","Arr<unsigned char,2>"),("ResumeStepBudget","int"),("ParticleWindowFirst","int"),("DeviceError","int"),("DeviceErrorPhase","int"),("DeviceErrorParticle","int")
         };
 
         internal readonly List<Field> Fields = new List<Field>();

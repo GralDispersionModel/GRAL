@@ -33,7 +33,7 @@ namespace GRAL_2001
         private static readonly string[] AllOutputs = Outputs.Concat(new[] { "Depo_conz", "Conz3dp", "Conz3dm", "ConzSsum", "LogReflexions", "Log_Timesteps" }).ToArray();
         private static readonly string[] ParticleArrays = { "SourceType", "Xcoord", "YCoord", "ZCoord", "ParticleMass", "ParticleSG", "ParticleSource", "ParticleMode", "ParticleVdep", "ParticleVsed" };
         private static readonly string[] ResidualArrays = { "_resI", "_resJ", "_resK", "_resSG", "_resConc", "_resSplit" };
-        private static readonly string[] ScratchArrays = { "ParticleReceptorScratch", "ParticleSliceScratch" };
+        private static readonly string[] ScratchArrays = { "ParticleReceptorScratch", "ParticleSliceScratch", "ParticleResume" };
         private static readonly string[] WindowArrays = ParticleArrays.Concat(ResidualArrays).Concat(ScratchArrays).ToArray();
         private static readonly HashSet<string> ValidatedArrays = new HashSet<string> { "TransientDepoMode", "ParticleMode", "DecayRate", "TransientDepoVdep", "TransientDepoVsed", "ParticleVdep", "ParticleVsed", "WetDepoDropVelocity", "DZK" };
         private const int TransferBytes = 1024 * 1024;
@@ -120,6 +120,17 @@ namespace GRAL_2001
         private long residualTraceBase, deviceBudget, windowReserve, maxKernelMs;
         private (long Base, long Count)? residualErrorMapping;
         private bool executionFailed, adaptiveLaunch;
+        // Resumable kernel (gpu/tools/make_resumable.py): after ResumeStepBudget steps a particle saves its locals in its row of
+        // ParticleResume and pauses; the host relaunches the range with the same arguments until none paused. Active with
+        // resumable_kernel = 1 and the watchdog launch sizing, or with INU_GPU_RESUME_STEP_BUDGET; otherwise the budget is 0.
+        private bool resumable;
+        private int resumeRowBytes;
+        private long fixedStepBudget;
+        private ulong resumeCounterAddress;
+        private const long InitialStepBudget = 8;
+        private readonly Dictionary<string, long> stepBudget = new Dictionary<string, long>(StringComparer.Ordinal);
+        // Phases whose budget of 1 still took longer than half of max_kernel_ms: their ranges are sized by AdaptLaunch again.
+        private readonly HashSet<string> resumePartSizing = new HashSet<string>(StringComparer.Ordinal);
         private readonly byte[] transfer = new byte[TransferBytes];
 
         internal int ExitCode { get; private set; }
@@ -362,6 +373,7 @@ namespace GRAL_2001
             if (specializationSteps.Contains("ints"))
             {
                 foreach (string name in specializedInts) Literal(name, IntText(I(name)), I(name).ToString(CultureInfo.InvariantCulture));
+                if (!ResumeActive) Literal("ResumeStepBudget", "(0)", "0");
                 if (state.Has("AdaptiveRoughnessMax"))
                 {
                     plan.RoughnessPositive = state.GetReal("AdaptiveRoughnessMax") > 0;
@@ -520,7 +532,7 @@ namespace GRAL_2001
         private void SwitchModule(byte[] image)
         {
             IntPtr oldModule = module, oldFresh = fnFresh, oldResidual = fnResidual, oldFinalize = fnReproFinalize;
-            ulong oldState = stateAddress, oldTrap = hipTrapAddress, oldStatus = hipStatusAddress, oldRepro = reproAddress;
+            ulong oldState = stateAddress, oldTrap = hipTrapAddress, oldStatus = hipStatusAddress, oldRepro = reproAddress, oldResume = resumeCounterAddress;
             var oldResources = new Dictionary<string, Dictionary<string, int>>(kernelResources);
             try
             {
@@ -537,7 +549,7 @@ namespace GRAL_2001
                     catch (GpuCudaException unload) { log("Could not unload the rejected GPU module: " + unload.Message); }
                 }
                 module = oldModule; fnFresh = oldFresh; fnResidual = oldResidual; fnReproFinalize = oldFinalize;
-                stateAddress = oldState; hipTrapAddress = oldTrap; hipStatusAddress = oldStatus; reproAddress = oldRepro;
+                stateAddress = oldState; hipTrapAddress = oldTrap; hipStatusAddress = oldStatus; reproAddress = oldRepro; resumeCounterAddress = oldResume;
                 kernelResources.Clear();
                 foreach (var pair in oldResources) kernelResources[pair.Key] = pair.Value;
                 throw;
@@ -573,6 +585,12 @@ namespace GRAL_2001
                 long bytes;
                 (stateAddress, bytes) = cuda.Global(module, "P");
                 if (bytes != state.Size) throw new InvalidOperationException("State layout size: " + (cuda.Hip ? "HIP " : "CUDA ") + bytes + ", host " + state.Size);
+                (resumeCounterAddress, _) = cuda.Global(module, "gral_resume_unfinished");
+                var (rowAddress, _) = cuda.Global(module, "gral_resume_row_bytes");
+                int row;
+                cuda.CopyToHost(&row, rowAddress, sizeof(int), "read gral_resume_row_bytes");
+                if (row < 8 || row % 4 != 0) throw new InvalidOperationException("gral_resume_row_bytes: " + row);
+                resumeRowBytes = row;
                 if (reproSums)
                 {
                     fnReproFinalize = cuda.Function(module, "gral_repro_finalize");
@@ -658,18 +676,79 @@ namespace GRAL_2001
         private void ConfigureLaunchSizing()
         {
             maxKernelMs = MemorySetting("max_kernel_ms", 500, 0);
-            adaptiveLaunch = cuda.KernelExecTimeout && maxKernelMs > 0;
+            // INU_GPU_FORCE_ADAPTIVE=1 (developer variable): the watchdog launch sizing also on a GPU without the watchdog
+            adaptiveLaunch = (cuda.KernelExecTimeout || Environment.GetEnvironmentVariable("INU_GPU_FORCE_ADAPTIVE") == "1") && maxKernelMs > 0;
             adaptivePart.Clear();
             lastKernelMs = 0;
             metrics["kernel_exec_timeout"] = cuda.KernelExecTimeout; metrics["adaptive_launch"] = adaptiveLaunch; metrics["max_kernel_ms"] = maxKernelMs;
             metrics["adaptive_part_min"] = null; metrics["adaptive_part_max"] = null; metrics["adaptive_part_final"] = new Dictionary<string, long>();
             metrics["launches_over_max_kernel_ms"] = 0L; metrics["slow_launches"] = new List<object>();
+            resumable = GpuSettings.Value("resumable_kernel") == "1";
+            fixedStepBudget = long.TryParse(Environment.GetEnvironmentVariable("INU_GPU_RESUME_STEP_BUDGET"), NumberStyles.None, CultureInfo.InvariantCulture, out long fixedBudget) && fixedBudget > 0 ? Math.Min(fixedBudget, Int32Max) : 0;
+            metrics["resumable_kernel"] = resumable; metrics["resume_active"] = ResumeActive; metrics["resume_launches"] = 0L;
+        }
+
+        /// <summary>The resumable kernel pauses particles in this run (resumable_kernel = 1 and watchdog launch sizing, or a fixed budget).</summary>
+        private bool ResumeActive => resumable && (adaptiveLaunch || fixedStepBudget > 0);
+
+        /// <summary>Steps (and reflection passes) a particle may make in one launch before it pauses; 0 = never pauses.</summary>
+        private long StepBudget(string phase) =>
+            !ResumeActive ? 0 : fixedStepBudget > 0 ? fixedStepBudget : stepBudget.TryGetValue(phase, out long budget) ? budget : InitialStepBudget;
+
+        /// <summary>
+        /// The budget for the next launch of the same range, aiming at a sixteenth of max_kernel_ms (at least 2.5 ms, at most half),
+        /// because the time per step of the last paused particles can rise severalfold from one launch to the next: it shrinks in
+        /// proportion after a slow launch and grows at most twofold after a fast one. Round 0 of a full-size range (every particle
+        /// active) also sets the budget the next range starts with; it keeps a growth only when at least half of the particles paused.
+        /// </summary>
+        private long AdaptStepBudget(string phase, long current, bool store, long part, long unfinished)
+        {
+            if (fixedStepBudget > 0) return current;
+            double elapsed = lastKernelMs, target = Math.Min(0.5 * maxKernelMs, Math.Max(maxKernelMs / 16.0, 2.5));
+            long next = current;
+            if (elapsed > target)
+            {
+                if (current == 1 && elapsed > 0.5 * maxKernelMs) resumePartSizing.Add(phase);
+                next = Math.Max(1, (long)(current * target / elapsed));
+            }
+            else if (unfinished > 0 && elapsed < 0.5 * target)
+                next = Math.Max(current, Math.Min(Int32Max, Math.Min(2 * current, (long)(current * target / Math.Max(elapsed, 1e-3)))));
+            if (store) stepBudget[phase] = next > current && unfinished < part / 2 ? current : next;
+            return next;
+        }
+
+        /// <summary>Writes the step budget for the next launch to the device State (only that field).</summary>
+        private void SetStepBudget(long budget)
+        {
+            if (state.GetInt("ResumeStepBudget") == (int)budget) return;
+            state.SetInt("ResumeStepBudget", (int)budget);
+            int offset = state.Get("ResumeStepBudget").Offset;
+            fixed (byte* p = state.Data) cuda.CopyToDevice(stateAddress + (ulong)offset, p + offset, sizeof(int), "bind ResumeStepBudget");
+        }
+
+        private void ClearResumeCounter()
+        {
+            uint zero = 0;
+            cuda.CopyToDevice(resumeCounterAddress, &zero, sizeof(uint), "clear gral_resume_unfinished");
+        }
+
+        private long ReadResumeCounter()
+        {
+            uint value;
+            cuda.CopyToHost(&value, resumeCounterAddress, sizeof(uint), "read gral_resume_unfinished");
+            return value;
         }
 
         private void BeginAdaptive(string phase)
         {
             // A new situation can be much slower per particle; restart from a quarter of the learned size.
             if (adaptiveLaunch && adaptivePart.TryGetValue(phase, out long part)) adaptivePart[phase] = Math.Max(AdaptiveStartPart, part / 4);
+        }
+
+        /// <summary>A new situation can be much slower per step: restart from a quarter of each learned step budget.</summary>
+        private void BeginSituation()
+        {
+            foreach (string phase in stepBudget.Keys.ToList()) stepBudget[phase] = Math.Max(1, stepBudget[phase] / 4);
         }
 
         private long LaunchPart(string phase, long chunk) =>
@@ -731,10 +810,14 @@ namespace GRAL_2001
             long owned = DeviceBufferBytes;
             deviceBudget = Math.Min(requested, owned + Math.Max(0, free - reserve));
             // Keep room for one fresh or residual window when placing full fields.
-            windowReserve = Math.Min(MaxMemoryParticles * 43L + 43, Math.Max(43, deviceBudget / 4));
+            long row = WindowRowBytes;
+            windowReserve = Math.Min(MaxMemoryParticles * row + row, Math.Max(row, deviceBudget / 4));
             metrics["device_free_bytes"] = free; metrics["device_total_bytes"] = total; metrics["device_reserve_bytes"] = reserve;
             metrics["device_budget_bytes"] = deviceBudget; metrics["particle_window_reserved_bytes"] = windowReserve;
         }
+
+        /// <summary>Bytes per particle of one particle window (window arrays plus the resume row of the resumable kernel).</summary>
+        private long WindowRowBytes => 43 + (ResumeActive ? resumeRowBytes : 0);
 
         // ------------------------------------------------------------------ buffers
 
@@ -888,10 +971,11 @@ namespace GRAL_2001
             RefreshMemoryBudget();
             long retained = buffers.Where(p => WindowArrays.Contains(p.Key) && !mappedBuffers.ContainsKey(p.Key)).Sum(p => p.Value.Size);
             long zeroBytes = fresh ? 0 : ParticleArrays.Where(hostArrays.ContainsKey).Sum(n => (long)DtypeSize(n));
-            if (!fresh) SpillForWindow(43 + 24 - retained);
+            if (!fresh) SpillForWindow(WindowRowBytes + 24 - retained);
             long unit = names.Sum(n => (long)DtypeSize(n));
             long receptorColumns = (long)state.GetInt("ReceptorNumber") + 1, sliceColumns = state.GetInt("NS");
-            long scratchUnit = receptorColumns * 8 + sliceColumns * 4;
+            long resumeColumns = ResumeActive ? resumeRowBytes : 0;
+            long scratchUnit = receptorColumns * 8 + sliceColumns * 4 + resumeColumns;
             if (receptorColumns < 1 || receptorColumns > Int32Max || sliceColumns < 1 || sliceColumns > Int32Max) throw new ArgumentException("Invalid particle scratch dimensions");
             long extra = unit * (fresh ? 1 : 0);
             long minimum = unit + extra;
@@ -916,6 +1000,7 @@ namespace GRAL_2001
             foreach (string name in names) required.Add((name, (capacity + (fresh ? 1 : 0)) * DtypeSize(name), mappedWindows));
             required.Add((ScratchArrays[0], capacity * receptorColumns * 8, mappedScratch));
             required.Add((ScratchArrays[1], capacity * sliceColumns * 4, mappedScratch));
+            required.Add((ScratchArrays[2], capacity * resumeColumns, mappedScratch));
             if (!fresh) foreach (string name in ParticleArrays) if (hostArrays.ContainsKey(name)) required.Add((name, DtypeSize(name), mappedWindows));
             long projected = DeviceBufferBytes;
             var replace = new List<string>();
@@ -948,8 +1033,8 @@ namespace GRAL_2001
                     }
                     for (int s = 0; s < ScratchArrays.Length; s++)
                     {
-                        long columns = s == 0 ? receptorColumns : sliceColumns;
-                        long size = checked(capacity * columns * (s == 0 ? 8 : 4));
+                        long columns = s == 0 ? receptorColumns : s == 1 ? sliceColumns : resumeColumns;
+                        long size = checked(capacity * columns * (s == 0 ? 8 : s == 1 ? 4 : 1));
                         ulong p = Memory(ScratchArrays[s], size, window: true, forceMapped: mappedScratch);
                         state.SetPointer(ScratchArrays[s], p);
                         state.SetDims(ScratchArrays[s], new[] { (int)capacity, (int)columns });
@@ -1598,11 +1683,17 @@ namespace GRAL_2001
                 while (localOffset < windowCount)
                 {
                     Canceled();
-                    long part = Math.Min(LaunchPart(phase, chunk), windowCount - localOffset);
+                    // The resumable kernel bounds a launch by its step budget, so the range is not shrunk by AdaptLaunch, unless the
+                    // budget of 1 was not enough (resumePartSizing). The size is fixed for all launches of a range.
+                    bool partSizing = !ResumeActive || resumePartSizing.Contains(phase);
+                    long planned = partSizing ? LaunchPart(phase, chunk) : chunk;
+                    long part = Math.Min(planned, windowCount - localOffset);
+                    // A tail range is not evidence for the budget of the next range.
+                    bool fullRange = part == Math.Min(planned, windowCount);
+                    IntPtr function = phase == "fresh" ? fnFresh : fnResidual;
                     if (phase == "fresh")
                     {
                         a0 = (int)(first + offset + localOffset); a1 = (int)part;
-                        elapsed += Launch(fnFresh, part, args, block);
                     }
                     else
                     {
@@ -1622,9 +1713,32 @@ namespace GRAL_2001
                         }
                         a0 = (int)part; a1 = encodedBase;
                         for (int i = 0; i < ResidualArrays.Length; i++) pointers[i] = buffers[ResidualArrays[i]].Pointer + (ulong)(localOffset * 4);
-                        elapsed += Launch(fnResidual, part, args, block);
                     }
-                    AdaptLaunch(phase, part);
+                    if (!ResumeActive)
+                    {
+                        elapsed += Launch(function, part, args, block);
+                        AdaptLaunch(phase, part);
+                    }
+                    else
+                    {
+                        // Launch slot q of this range keeps particle q (and its scratch and resume rows) in every relaunch, because
+                        // the arguments and the block size do not change. Status 0 = new; the kernel sets done or paused.
+                        Zero(ScratchArrays[2], part * 4);
+                        long budget = StepBudget(phase);
+                        for (long round = 0; ; round++)
+                        {
+                            SetStepBudget(budget);
+                            ClearResumeCounter();
+                            elapsed += Launch(function, part, args, block);
+                            long unfinished = ReadResumeCounter();
+                            if (round == 0 && partSizing) AdaptLaunch(phase, part);
+                            else if (adaptiveLaunch && lastKernelMs > maxKernelMs) metrics["launches_over_max_kernel_ms"] = (long)metrics["launches_over_max_kernel_ms"] + 1;
+                            budget = AdaptStepBudget(phase, budget, round == 0 && fullRange, part, unfinished);
+                            if (unfinished == 0) break;
+                            Add("resume_launches", 1);
+                            Canceled();
+                        }
+                    }
                     localOffset += part;
                 }
                 Add(phase + "_memory_windows", 1);
@@ -1758,6 +1872,7 @@ namespace GRAL_2001
                         {
                             Add("init_count", 1);
                             residualTraceBase = 0;
+                            BeginSituation();
                             RefreshMemoryBudget();
                             CheckInitFields(header);
                             Receive(header, "init");
