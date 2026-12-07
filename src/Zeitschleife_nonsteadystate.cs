@@ -441,7 +441,6 @@ namespace GRAL_2001
                     idt = idtt;
                 }
 
-                idt = Math.Clamp(idt, 0.02F, 4F);
 
                 //control dispersion time of particles
                 auszeit += idt;
@@ -459,7 +458,6 @@ namespace GRAL_2001
 
                 float alpha = (0.3333F * dcurt - skew / (2 * varw) * (dskew - Program.C0z * eps) - varw * dvarw) / dummyterm;
                 //alpha needs to be bounded to keep algorithm stable
-                alpha = Math.Clamp(alpha, -0.1F, 0.1F);
 
                 float beta = (dskew - 2 * skew * alpha - Program.C0z * eps) / (2 * varw);
 
@@ -478,7 +476,6 @@ namespace GRAL_2001
                 u_rg = (m_z << 16) + m_w;
                 zahl1 = MathF.Sqrt(-2F * MathF.Log(u1_rg)) * MathF.Sin(Pi2F * (u_rg + 1) * RNG_Const);
                 ////float zahl1 = (float)SimpleRNG.GetNormal();
-                zahl1 = Math.Clamp(zahl1, -2, 2);
                 float velz = acc * idt + MathF.Sqrt(Program.C0z * eps * idt) * zahl1 + velzold;
 
                 //******************************************************************************************************************** OETTL, 31 AUG 2016
@@ -513,11 +510,9 @@ namespace GRAL_2001
 
                 if (ObLength >= 0)
                 {
-                    velz = Math.Clamp(velz, -3, 3);
                 }
                 else
                 {
-                    velz = Math.Clamp(velz, -5, 5);
                 }
 
                 zcoord_nteil += (velz + UZint) * idt;
@@ -593,7 +588,6 @@ namespace GRAL_2001
                 float zuff1 = MathF.Sqrt(-2F * MathF.Log(u1_rg)) * MathF.Sin(Pi2F * (u_rg + 1) * RNG_Const);
 
                 //float zuff1 = (float)SimpleRNG.GetNormal();
-                zuff1 = Math.Clamp(zuff1, -2, 2);
 
                 //random numbers for horizontal turbulent velocities
                 m_z = 36969 * (m_z & 65535) + (m_z >> 16);
@@ -606,7 +600,6 @@ namespace GRAL_2001
                 float zuff2 = MathF.Sqrt(-2F * MathF.Log(u1_rg)) * MathF.Sin(Pi2F * (u_rg + 1) * RNG_Const);
 
                 //float zuff2 = (float)SimpleRNG.GetNormal();
-                zuff2 = Math.Clamp(zuff2, -2, 2);
 
                 float velX = velxold + UXint;
                 float velY = velyold + UYint;
@@ -1017,7 +1010,7 @@ namespace GRAL_2001
                 {
                     if (auszeit > 3600)
                     {
-                        distanceParticle += (float)MathF.Sqrt((float)(Program.Pow2(xcoord_nteil - xcoord_nteil_Prev) + Program.Pow2(ycoord_nteil - ycoord_nteil_Prev)));
+                        distanceParticle += (float)Math.Sqrt(Program.Pow2(xcoord_nteil - xcoord_nteil_Prev) + Program.Pow2(ycoord_nteil - ycoord_nteil_Prev));
                         distanceParticle *= 0.5F;
                         if (distanceParticle < 0.02F)
                         {
