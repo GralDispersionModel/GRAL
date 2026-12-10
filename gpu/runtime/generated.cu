@@ -229,7 +229,7 @@ unsigned int RnGSeed1; unsigned int RnGSeed2; Arr<int,1> GridRecStart; Arr<int,1
 extern "C" {__device__ State P;}/*resume{*/
 // Resumable kernel: number of particles that paused in the last launch (the host clears it before each launch),
 // and the bytes per launch slot of State.ParticleResume (make_resumable.py).
-extern "C" {__device__ unsigned int gral_resume_unfinished;__device__ int gral_resume_row_bytes=460;}/*}resume*/
+extern "C" {__device__ unsigned int gral_resume_unfinished;__device__ int gral_resume_row_bytes=464;}/*}resume*/
 // GPU-only bound for the wet-deposition droplet drift loop (no CPU equivalent); code 3 aborts the run instead of stalling the kernel.
 #define GRAL_DROP_DRIFT_MAX_ITER 1000000u
 __device__ void RecordDeviceError(int code,int phase,int id){if(atomicCAS(&P.DeviceError,0,code)==0){P.DeviceErrorPhase=phase;P.DeviceErrorParticle=id;}}
@@ -471,6 +471,7 @@ int TransientGridZ_72{};
 bool emission_timeseries_73{};
 double Area_cart_74{};
 int reflexion_number_75{};
+int step_reflexions_75{};
 int timestep_number_76{};
 double decay_rate_77{};
 float tgesamt_78{};
@@ -743,7 +744,7 @@ int trace_slot=-1;if(P.TraceEnabled && P.TraceIds.p){for(int qi=0;qi<P.TraceIds.
 // locals and its scratch rows (same slot, not cleared) and continues where it paused.
 const int rs_budget=P.ResumeStepBudget;int rs_work=0;
 unsigned long long rs_c=(unsigned long long)P.ParticleResume.d[0],rs_s=(unsigned long long)blockIdx.x*blockDim.x+threadIdx.x;
-unsigned char* rs_b=P.ParticleResume.p;int* rs_st=(int*)rs_b;double* rs_d=(double*)(rs_b+8u*rs_c);float* rs_f=(float*)(rs_b+160u*rs_c);int* rs_i=(int*)(rs_b+376u*rs_c);unsigned int* rs_u=(unsigned int*)(rs_b+452u*rs_c);
+unsigned char* rs_b=P.ParticleResume.p;int* rs_st=(int*)rs_b;double* rs_d=(double*)(rs_b+8u*rs_c);float* rs_f=(float*)(rs_b+160u*rs_c);int* rs_i=(int*)(rs_b+376u*rs_c);unsigned int* rs_u=(unsigned int*)(rs_b+456u*rs_c);
 bool rs_refl=false;
 if(rs_budget>0){int rs_prev=rs_st[rs_s];if(rs_prev==2)return;rs_st[rs_s]=2;if(rs_prev==1||rs_prev==3){
 vsed_14 = P.ParticleVsed[ParticleIndex(nteil)];
@@ -853,15 +854,15 @@ FFCellY_40=rs_i[5u*rs_c+rs_s];
 SourceType_54=rs_i[6u*rs_c+rs_s];
 reflexion_flag_66=rs_i[7u*rs_c+rs_s];
 reflexion_number_75=rs_i[8u*rs_c+rs_s];
-timestep_number_76=rs_i[9u*rs_c+rs_s];
-tunfak_88=rs_i[10u*rs_c+rs_s];
-Max_Loops_101=rs_i[11u*rs_c+rs_s];
-ConcCellPrevX_103=rs_i[12u*rs_c+rs_s];
-ConcCellPrevY_104=rs_i[13u*rs_c+rs_s];
-ConcCellPrevZ_105=rs_i[14u*rs_c+rs_s];
-IndexK_114=rs_i[15u*rs_c+rs_s];
-depo_reflection_counter_166=rs_i[16u*rs_c+rs_s];
-TerrainStepAllowed_167=rs_i[17u*rs_c+rs_s]!=0;
+timestep_number_76=rs_i[10u*rs_c+rs_s];
+tunfak_88=rs_i[11u*rs_c+rs_s];
+Max_Loops_101=rs_i[12u*rs_c+rs_s];
+ConcCellPrevX_103=rs_i[13u*rs_c+rs_s];
+ConcCellPrevY_104=rs_i[14u*rs_c+rs_s];
+ConcCellPrevZ_105=rs_i[15u*rs_c+rs_s];
+IndexK_114=rs_i[16u*rs_c+rs_s];
+depo_reflection_counter_166=rs_i[17u*rs_c+rs_s];
+TerrainStepAllowed_167=rs_i[18u*rs_c+rs_s]!=0;
 m_w_2=rs_u[0u*rs_c+rs_s];
 m_z_3=rs_u[1u*rs_c+rs_s];
 }else{
@@ -947,16 +948,17 @@ FFCellY_40=rs_i[5u*rs_c+rs_s];
 SourceType_54=rs_i[6u*rs_c+rs_s];
 reflexion_flag_66=rs_i[7u*rs_c+rs_s];
 reflexion_number_75=rs_i[8u*rs_c+rs_s];
-timestep_number_76=rs_i[9u*rs_c+rs_s];
-tunfak_88=rs_i[10u*rs_c+rs_s];
-Max_Loops_101=rs_i[11u*rs_c+rs_s];
-ConcCellPrevX_103=rs_i[12u*rs_c+rs_s];
-ConcCellPrevY_104=rs_i[13u*rs_c+rs_s];
-ConcCellPrevZ_105=rs_i[14u*rs_c+rs_s];
-IndexK_114=rs_i[15u*rs_c+rs_s];
-depo_reflection_counter_166=rs_i[16u*rs_c+rs_s];
-TerrainStepAllowed_167=rs_i[17u*rs_c+rs_s]!=0;
-back_247=rs_i[18u*rs_c+rs_s];
+step_reflexions_75=rs_i[9u*rs_c+rs_s];
+timestep_number_76=rs_i[10u*rs_c+rs_s];
+tunfak_88=rs_i[11u*rs_c+rs_s];
+Max_Loops_101=rs_i[12u*rs_c+rs_s];
+ConcCellPrevX_103=rs_i[13u*rs_c+rs_s];
+ConcCellPrevY_104=rs_i[14u*rs_c+rs_s];
+ConcCellPrevZ_105=rs_i[15u*rs_c+rs_s];
+IndexK_114=rs_i[16u*rs_c+rs_s];
+depo_reflection_counter_166=rs_i[17u*rs_c+rs_s];
+TerrainStepAllowed_167=rs_i[18u*rs_c+rs_s]!=0;
+back_247=rs_i[19u*rs_c+rs_s];
 m_w_2=rs_u[0u*rs_c+rs_s];
 m_z_3=rs_u[1u*rs_c+rs_s];
 rs_refl=true;
@@ -1429,19 +1431,19 @@ rs_i[5u*rs_c+rs_s]=FFCellY_40;
 rs_i[6u*rs_c+rs_s]=SourceType_54;
 rs_i[7u*rs_c+rs_s]=reflexion_flag_66;
 rs_i[8u*rs_c+rs_s]=reflexion_number_75;
-rs_i[9u*rs_c+rs_s]=timestep_number_76;
-rs_i[10u*rs_c+rs_s]=tunfak_88;
-rs_i[11u*rs_c+rs_s]=Max_Loops_101;
-rs_i[12u*rs_c+rs_s]=ConcCellPrevX_103;
-rs_i[13u*rs_c+rs_s]=ConcCellPrevY_104;
-rs_i[14u*rs_c+rs_s]=ConcCellPrevZ_105;
-rs_i[15u*rs_c+rs_s]=IndexK_114;
-rs_i[16u*rs_c+rs_s]=depo_reflection_counter_166;
-rs_i[17u*rs_c+rs_s]=TerrainStepAllowed_167?1:0;
+rs_i[10u*rs_c+rs_s]=timestep_number_76;
+rs_i[11u*rs_c+rs_s]=tunfak_88;
+rs_i[12u*rs_c+rs_s]=Max_Loops_101;
+rs_i[13u*rs_c+rs_s]=ConcCellPrevX_103;
+rs_i[14u*rs_c+rs_s]=ConcCellPrevY_104;
+rs_i[15u*rs_c+rs_s]=ConcCellPrevZ_105;
+rs_i[16u*rs_c+rs_s]=IndexK_114;
+rs_i[17u*rs_c+rs_s]=depo_reflection_counter_166;
+rs_i[18u*rs_c+rs_s]=TerrainStepAllowed_167?1:0;
 rs_u[0u*rs_c+rs_s]=m_w_2;
 rs_u[1u*rs_c+rs_s]=m_z_3;
 rs_st[rs_s]=1;atomicAdd(&gral_resume_unfinished,1u);return;}/*}resume*/
-{++timestep_number_76;if(trace_slot>=0 && timestep_number_76<=P.StepTrace.d[1]){P.StepTrace[trace_slot][timestep_number_76-1][0]=xcoord_nteil_7;P.StepTrace[trace_slot][timestep_number_76-1][1]=ycoord_nteil_8;P.StepTrace[trace_slot][timestep_number_76-1][2]=zcoord_nteil_9;P.StepTrace[trace_slot][timestep_number_76-1][3]=auszeit_87;P.StepTrace[trace_slot][timestep_number_76-1][4]=idt_86;P.StepTrace[trace_slot][timestep_number_76-1][5]=velxold_122;P.StepTrace[trace_slot][timestep_number_76-1][6]=velyold_123;P.StepTrace[trace_slot][timestep_number_76-1][7]=velzold_124;P.StepTrace[trace_slot][timestep_number_76-1][8]=m_w_2;P.StepTrace[trace_slot][timestep_number_76-1][9]=m_z_3;P.StepTrace[trace_slot][timestep_number_76-1][10]=FFCellX_39;P.StepTrace[trace_slot][timestep_number_76-1][11]=FFCellY_40;P.StepTrace[trace_slot][timestep_number_76-1][12]=IndexK_114;P.StepTrace[trace_slot][timestep_number_76-1][13]=ObLength_168;P.StepTrace[trace_slot][timestep_number_76-1][14]=roughZ0_118;P.StepTrace[trace_slot][timestep_number_76-1][15]=windge_115;}}
+{++timestep_number_76;step_reflexions_75 = 0;if(trace_slot>=0 && timestep_number_76<=P.StepTrace.d[1]){P.StepTrace[trace_slot][timestep_number_76-1][0]=xcoord_nteil_7;P.StepTrace[trace_slot][timestep_number_76-1][1]=ycoord_nteil_8;P.StepTrace[trace_slot][timestep_number_76-1][2]=zcoord_nteil_9;P.StepTrace[trace_slot][timestep_number_76-1][3]=auszeit_87;P.StepTrace[trace_slot][timestep_number_76-1][4]=idt_86;P.StepTrace[trace_slot][timestep_number_76-1][5]=velxold_122;P.StepTrace[trace_slot][timestep_number_76-1][6]=velyold_123;P.StepTrace[trace_slot][timestep_number_76-1][7]=velzold_124;P.StepTrace[trace_slot][timestep_number_76-1][8]=m_w_2;P.StepTrace[trace_slot][timestep_number_76-1][9]=m_z_3;P.StepTrace[trace_slot][timestep_number_76-1][10]=FFCellX_39;P.StepTrace[trace_slot][timestep_number_76-1][11]=FFCellY_40;P.StepTrace[trace_slot][timestep_number_76-1][12]=IndexK_114;P.StepTrace[trace_slot][timestep_number_76-1][13]=ObLength_168;P.StepTrace[trace_slot][timestep_number_76-1][14]=roughZ0_118;P.StepTrace[trace_slot][timestep_number_76-1][15]=windge_115;}}
 xcoord_nteil_Prev_170 = xcoord_nteil_7;
 ycoord_nteil_Prev_171 = ycoord_nteil_8;
 zcoord_nteil_Prev_172 = zcoord_nteil_9;
@@ -2115,16 +2117,17 @@ rs_i[5u*rs_c+rs_s]=FFCellY_40;
 rs_i[6u*rs_c+rs_s]=SourceType_54;
 rs_i[7u*rs_c+rs_s]=reflexion_flag_66;
 rs_i[8u*rs_c+rs_s]=reflexion_number_75;
-rs_i[9u*rs_c+rs_s]=timestep_number_76;
-rs_i[10u*rs_c+rs_s]=tunfak_88;
-rs_i[11u*rs_c+rs_s]=Max_Loops_101;
-rs_i[12u*rs_c+rs_s]=ConcCellPrevX_103;
-rs_i[13u*rs_c+rs_s]=ConcCellPrevY_104;
-rs_i[14u*rs_c+rs_s]=ConcCellPrevZ_105;
-rs_i[15u*rs_c+rs_s]=IndexK_114;
-rs_i[16u*rs_c+rs_s]=depo_reflection_counter_166;
-rs_i[17u*rs_c+rs_s]=TerrainStepAllowed_167?1:0;
-rs_i[18u*rs_c+rs_s]=back_247;
+rs_i[9u*rs_c+rs_s]=step_reflexions_75;
+rs_i[10u*rs_c+rs_s]=timestep_number_76;
+rs_i[11u*rs_c+rs_s]=tunfak_88;
+rs_i[12u*rs_c+rs_s]=Max_Loops_101;
+rs_i[13u*rs_c+rs_s]=ConcCellPrevX_103;
+rs_i[14u*rs_c+rs_s]=ConcCellPrevY_104;
+rs_i[15u*rs_c+rs_s]=ConcCellPrevZ_105;
+rs_i[16u*rs_c+rs_s]=IndexK_114;
+rs_i[17u*rs_c+rs_s]=depo_reflection_counter_166;
+rs_i[18u*rs_c+rs_s]=TerrainStepAllowed_167?1:0;
+rs_i[19u*rs_c+rs_s]=back_247;
 rs_u[0u*rs_c+rs_s]=m_w_2;
 rs_u[1u*rs_c+rs_s]=m_z_3;
 rs_st[rs_s]=3;atomicAdd(&gral_resume_unfinished,1u);return;}/*}resume*/
@@ -2349,6 +2352,9 @@ goto MOVE_FORWARD;
 if (back_247 > 0) {
 reflexion_flag_66 = (1);
 reflexion_number_75++;
+if (++step_reflexions_75 > 1000) {
+goto REMOVE_PARTICLE;
+}
 if (reflexion_number_75 > Max_Reflections_102) {
 goto REMOVE_PARTICLE;
 }
@@ -2817,6 +2823,7 @@ float velyold_100{};
 float velzold_101{};
 int depo_reflection_counter_102{};
 int reflexion_number_103{};
+int step_reflexions_103{};
 int timestep_number_104{};
 int Max_Loops_105{};
 float ObLength_106{};
@@ -2951,7 +2958,7 @@ int trace_slot=(P.TraceEnabled && P.ResidualTrace.p && trace_index>=0 && trace_i
 // locals and its scratch rows (same slot, not cleared) and continues where it paused.
 const int rs_budget=P.ResumeStepBudget;int rs_work=0;
 unsigned long long rs_c=(unsigned long long)P.ParticleResume.d[0],rs_s=(unsigned long long)blockIdx.x*blockDim.x+threadIdx.x;
-unsigned char* rs_b=P.ParticleResume.p;int* rs_st=(int*)rs_b;double* rs_d=(double*)(rs_b+8u*rs_c);float* rs_f=(float*)(rs_b+80u*rs_c);int* rs_i=(int*)(rs_b+180u*rs_c);unsigned int* rs_u=(unsigned int*)(rs_b+240u*rs_c);
+unsigned char* rs_b=P.ParticleResume.p;int* rs_st=(int*)rs_b;double* rs_d=(double*)(rs_b+8u*rs_c);float* rs_f=(float*)(rs_b+80u*rs_c);int* rs_i=(int*)(rs_b+180u*rs_c);unsigned int* rs_u=(unsigned int*)(rs_b+244u*rs_c);
 bool rs_refl=false;
 if(rs_budget>0){int rs_prev=rs_st[rs_s];if(rs_prev==2)return;rs_st[rs_s]=2;if(rs_prev==1||rs_prev==3){
 Area_cart_17 = P.DXK * P.DYK;
@@ -3023,8 +3030,8 @@ FFCellX_84=rs_i[7u*rs_c+rs_s];
 FFCellY_85=rs_i[8u*rs_c+rs_s];
 depo_reflection_counter_102=rs_i[10u*rs_c+rs_s];
 reflexion_number_103=rs_i[11u*rs_c+rs_s];
-timestep_number_104=rs_i[12u*rs_c+rs_s];
-Max_Loops_105=rs_i[13u*rs_c+rs_s];
+timestep_number_104=rs_i[13u*rs_c+rs_s];
+Max_Loops_105=rs_i[14u*rs_c+rs_s];
 m_w_7=rs_u[0u*rs_c+rs_s];
 m_z_8=rs_u[1u*rs_c+rs_s];
 }else{
@@ -3074,9 +3081,10 @@ FFCellY_85=rs_i[8u*rs_c+rs_s];
 IndexK_91=rs_i[9u*rs_c+rs_s];
 depo_reflection_counter_102=rs_i[10u*rs_c+rs_s];
 reflexion_number_103=rs_i[11u*rs_c+rs_s];
-timestep_number_104=rs_i[12u*rs_c+rs_s];
-Max_Loops_105=rs_i[13u*rs_c+rs_s];
-back_145=rs_i[14u*rs_c+rs_s];
+step_reflexions_103=rs_i[12u*rs_c+rs_s];
+timestep_number_104=rs_i[13u*rs_c+rs_s];
+Max_Loops_105=rs_i[14u*rs_c+rs_s];
+back_145=rs_i[15u*rs_c+rs_s];
 m_w_7=rs_u[0u*rs_c+rs_s];
 m_z_8=rs_u[1u*rs_c+rs_s];
 rs_refl=true;
@@ -3288,12 +3296,12 @@ rs_i[7u*rs_c+rs_s]=FFCellX_84;
 rs_i[8u*rs_c+rs_s]=FFCellY_85;
 rs_i[10u*rs_c+rs_s]=depo_reflection_counter_102;
 rs_i[11u*rs_c+rs_s]=reflexion_number_103;
-rs_i[12u*rs_c+rs_s]=timestep_number_104;
-rs_i[13u*rs_c+rs_s]=Max_Loops_105;
+rs_i[13u*rs_c+rs_s]=timestep_number_104;
+rs_i[14u*rs_c+rs_s]=Max_Loops_105;
 rs_u[0u*rs_c+rs_s]=m_w_7;
 rs_u[1u*rs_c+rs_s]=m_z_8;
 rs_st[rs_s]=1;atomicAdd(&gral_resume_unfinished,1u);return;}/*}resume*/
-{++timestep_number_104;}
+{++timestep_number_104;step_reflexions_103 = 0;}
 xcoord_nteil_Prev_108 = xcoord_nteil_12;
 ycoord_nteil_Prev_109 = ycoord_nteil_13;
 zcoord_nteil_Prev_110 = zcoord_nteil_14;
@@ -3525,9 +3533,10 @@ rs_i[8u*rs_c+rs_s]=FFCellY_85;
 rs_i[9u*rs_c+rs_s]=IndexK_91;
 rs_i[10u*rs_c+rs_s]=depo_reflection_counter_102;
 rs_i[11u*rs_c+rs_s]=reflexion_number_103;
-rs_i[12u*rs_c+rs_s]=timestep_number_104;
-rs_i[13u*rs_c+rs_s]=Max_Loops_105;
-rs_i[14u*rs_c+rs_s]=back_145;
+rs_i[12u*rs_c+rs_s]=step_reflexions_103;
+rs_i[13u*rs_c+rs_s]=timestep_number_104;
+rs_i[14u*rs_c+rs_s]=Max_Loops_105;
+rs_i[15u*rs_c+rs_s]=back_145;
 rs_u[0u*rs_c+rs_s]=m_w_7;
 rs_u[1u*rs_c+rs_s]=m_z_8;
 rs_st[rs_s]=3;atomicAdd(&gral_resume_unfinished,1u);return;}/*}resume*/
@@ -3719,6 +3728,9 @@ goto MOVE_FORWARD;
 if (back_145 > 0) {
 reflexion_flag_49 = (1);
 reflexion_number_103++;
+if (++step_reflexions_103 > 1000) {
+goto REMOVE_PARTICLE;
+}
 if (reflexion_number_103 > Max_Reflections_77) {
 goto REMOVE_PARTICLE;
 }
