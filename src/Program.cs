@@ -427,6 +427,40 @@ namespace GRAL_2001
                 ProgramWriters.LogfileGralCoreWrite(Info);
             }
 
+            bool runFailed;
+            try
+            {
+                if (!MeteoInputFailed && !CancelToken.IsCancellationRequested)
+                {
+                    WindowsSystemSleep.PreventIdleSleep();
+                }
+                runFailed = RunWeatherSituations(ReaderClass);
+            }
+            finally
+            {
+                WindowsSystemSleep.Restore();
+            }
+
+            if (Program.IOUTPUT <= 0 && Program.WaitForConsoleKey) // not for Soundplan or no keystroke
+            {
+                Console.WriteLine();
+                if (Program.CancelToken.IsCancellationRequested)
+                {
+                    Console.WriteLine("GRAL simulations cancelled. Press any key to continue...");
+                }
+                else
+                {
+                    Console.WriteLine(runFailed ? "GRAL simulations stopped with errors. Press any key to continue..." : "GRAL simulations finished. Press any key to continue...");
+                }
+                Program.CleanUpMemory();
+                Console.ReadKey(true); 	// wait for a key input
+            }
+
+            Environment.Exit(runFailed ? 1 : 0);        // Exit console; nonzero if the vertical file, the GPU or the meteorology input failed
+        }
+
+        private static bool RunWeatherSituations(ProgramReaders ReaderClass)
+        {
             /********************************************
              * MAIN LOOP OVER EACH WEATHER SITUATION    *
              ********************************************/
@@ -513,7 +547,7 @@ namespace GRAL_2001
 
                     if (weather.Field < 0)
                     {
-                        Info = "Cannot find a corresponding entry in meteopgt.all to the following line in mettimeseries.dat - situation skipped: " + IWET.ToString();
+                        string Info = "Cannot find a corresponding entry in meteopgt.all to the following line in mettimeseries.dat - situation skipped: " + IWET.ToString();
                         Console.WriteLine();
                         Console.WriteLine(Info);
                         ProgramWriters.LogfileGralCoreWrite(Info);
@@ -889,22 +923,7 @@ FinishGral:
             }
             ProgramWriters.LogfileGralCoreWrite(new String('-', 80));
 
-            if (Program.IOUTPUT <= 0 && Program.WaitForConsoleKey) // not for Soundplan or no keystroke
-            {
-                Console.WriteLine();
-                if (Program.CancelToken.IsCancellationRequested)
-                {
-                    Console.WriteLine("GRAL simulations cancelled. Press any key to continue...");
-                }
-                else
-                {
-                    Console.WriteLine(runFailed ? "GRAL simulations stopped with errors. Press any key to continue..." : "GRAL simulations finished. Press any key to continue...");
-                }
-                Program.CleanUpMemory();
-                Console.ReadKey(true); 	// wait for a key input
-            }
-
-            Environment.Exit(runFailed ? 1 : 0);        // Exit console; nonzero if the vertical file, the GPU or the meteorology input failed
+            return runFailed;
         }
     }
 }

@@ -72,6 +72,7 @@ namespace GRAL_2001
                     string err = "Error when writing file " + GRALgeom;
                     Console.WriteLine(err);
                     ProgramWriters.LogfileProblemreportWrite(err);
+                    WindowsSystemSleep.Restore();
 
                     if (Program.IOUTPUT <= 0 && Program.WaitForConsoleKey) // not for Soundplan or no keystroke
                     {
