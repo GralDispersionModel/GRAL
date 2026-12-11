@@ -36,36 +36,7 @@ namespace GRAL_2001
                 string GRALgeom = "GRAL_geometries.txt";
                 try
                 {
-                    using (BinaryWriter writer = new BinaryWriter(File.Open(GRALgeom, FileMode.Create)))
-                    {
-                        writer.Write((Int32)Program.NKK);
-                        writer.Write((Int32)Program.NJJ);
-                        writer.Write((Int32)Program.NII);
-                        writer.Write((Int32)Program.IKOOAGRAL);
-                        writer.Write((Int32)Program.JKOOAGRAL);
-                        writer.Write((float)Program.DZK[1]);
-                        writer.Write((float)Program.StretchFF);
-                        if (Program.StretchFF < 0.1)
-                        {
-                            writer.Write((int)Program.StretchFlexible.Count);
-                            foreach (float[] stretchflex in Program.StretchFlexible)
-                            {
-                                writer.Write((float)stretchflex[0]);
-                                writer.Write((float)stretchflex[1]);
-                            }
-                        }
-                        writer.Write((float)Program.AHMIN);
-
-                        for (int i = 1; i <= Program.NII + 1; i++)
-                        {
-                            for (int j = 1; j <= Program.NJJ + 1; j++)
-                            {
-                                writer.Write((float)Program.AHK[i][j]);
-                                writer.Write((Int32)Program.KKART[i][j]);
-                                writer.Write((float)Program.BUI_HEIGHT[i][j]);
-                            }
-                        }
-                    }
+                    WriteGRALFlowFields.WriteGeometryFile(GRALgeom);
                 }
                 catch
                 {

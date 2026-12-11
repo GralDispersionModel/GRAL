@@ -36,33 +36,24 @@ namespace GRAL_2001
                 }
                 catch { }
 
-                //write *.gff-file
-                string GRALflowfield = Path.Combine(Program.GFFFilePath, Convert.ToString(WeatherSituation).PadLeft(5, '0') + ".gff");
-
-                // delete corrupt or invalid gff file
-                if (File.Exists(GRALflowfield))
+                string target = GffCache.FieldPath(WeatherSituation);
+                string entryName = Path.GetFileName(target);
+                string temp = target + "." + Guid.NewGuid().ToString("N") + ".tmp";
+                try
                 {
-                    try
+                    switch (writingMode)
                     {
-                        File.Delete(GRALflowfield);
+                        case 0: WriteCompressedGFFFiles(temp, entryName); break;
+                        case 1: WriteStrongCompressedGFFFiles(temp, entryName); break;
+                        case 2: WriteTerrainCompressedGFFFiles(temp, entryName); break;
+                        default: throw new InvalidDataException("Unknown GFF writing mode " + writingMode);
                     }
-                    catch { }
+                    Program.CancelToken.Token.ThrowIfCancellationRequested();
+                    GffCache.Publish(temp, target);
                 }
-
-                if (File.Exists(GRALflowfield) == false)
+                finally
                 {
-                    if (writingMode == 0)
-                    {
-                        WriteCompressedGFFFiles(GRALflowfield);
-                    }
-                    if (writingMode == 1)
-                    {
-                        WriteStrongCompressedGFFFiles(GRALflowfield);
-                    }
-                    if (writingMode == 2)
-                    {
-                        WriteTerrainCompressedGFFFiles(GRALflowfield);
-                    }
+                    File.Delete(temp);
                 }
             } // GFF -Files
 
@@ -165,17 +156,17 @@ namespace GRAL_2001
         /// </summary>
         /// <param name="GRALflowfield">File name</param>
         /// <returns></returns>
-        private static void WriteCompressedGFFFiles(string GRALflowfield)
+        private static void WriteCompressedGFFFiles(string GRALflowfield, string entryName)
         {
             try
             {
-                using (FileStream zipToOpen = new FileStream(GRALflowfield, FileMode.Create))
+                using (FileStream zipToOpen = new FileStream(GRALflowfield, FileMode.CreateNew))
                 {
                     using (BufferedStream bs = new BufferedStream(zipToOpen, 32768))
                     {
                         using (ZipArchive archive = new ZipArchive(bs, ZipArchiveMode.Create))
                         {
-                            ZipArchiveEntry write_entry = archive.CreateEntry(Path.GetFileName(GRALflowfield));
+                            ZipArchiveEntry write_entry = archive.CreateEntry(entryName);
                             using (BinaryWriter writer = new BinaryWriter(write_entry.Open()))
                             {
                                 writer.Write((Int32)Program.NKK);
@@ -235,15 +226,6 @@ namespace GRAL_2001
                 Console.WriteLine(err);
                 ProgramWriters.LogfileProblemreportWrite(err);
 
-                // delete corrupt flowfield file
-                if (File.Exists(GRALflowfield))
-                {
-                    try
-                    {
-                        File.Delete(GRALflowfield);
-                    }
-                    catch { }
-                }
                 throw new IOException(err, e);
             }
         }
@@ -253,17 +235,17 @@ namespace GRAL_2001
         /// </summary>
         /// <param name="GRALflowfield">File name</param>
         /// <returns></returns>
-        private static void WriteStrongCompressedGFFFiles(string GRALflowfield)
+        private static void WriteStrongCompressedGFFFiles(string GRALflowfield, string entryName)
         {
             try
             {
-                using (FileStream zipToOpen = new FileStream(GRALflowfield, FileMode.Create))
+                using (FileStream zipToOpen = new FileStream(GRALflowfield, FileMode.CreateNew))
                 {
                     using (BufferedStream bs = new BufferedStream(zipToOpen, 32768))
                     {
                         using (ZipArchive archive = new ZipArchive(bs, ZipArchiveMode.Create))
                         {
-                            ZipArchiveEntry write_entry = archive.CreateEntry(Path.GetFileName(GRALflowfield));
+                            ZipArchiveEntry write_entry = archive.CreateEntry(entryName);
                             using (BinaryWriter writer = new BinaryWriter(write_entry.Open()))
                             {
                                 writer.Write((Int32)(-1) * Program.NKK); // write negative value -> throw an error at old GRAL versions to avoid erroneous wind fields
@@ -366,15 +348,6 @@ namespace GRAL_2001
                 Console.WriteLine(err);
                 ProgramWriters.LogfileProblemreportWrite(err);
 
-                // delete corrupt flowfield file
-                if (File.Exists(GRALflowfield))
-                {
-                    try
-                    {
-                        File.Delete(GRALflowfield);
-                    }
-                    catch { }
-                }
                 throw new IOException(err, e);
             }
         }
@@ -384,17 +357,17 @@ namespace GRAL_2001
         /// </summary>
         /// <param name="GRALflowfield">File name</param>
         /// <returns></returns>
-        private static void WriteTerrainCompressedGFFFiles(string GRALflowfield)
+        private static void WriteTerrainCompressedGFFFiles(string GRALflowfield, string entryName)
         {
             try
             {
-                using (FileStream zipToOpen = new FileStream(GRALflowfield, FileMode.Create))
+                using (FileStream zipToOpen = new FileStream(GRALflowfield, FileMode.CreateNew))
                 {
                     using (BufferedStream bs = new BufferedStream(zipToOpen, 32768))
                     {
                         using (ZipArchive archive = new ZipArchive(bs, ZipArchiveMode.Create))
                         {
-                            ZipArchiveEntry write_entry = archive.CreateEntry(Path.GetFileName(GRALflowfield));
+                            ZipArchiveEntry write_entry = archive.CreateEntry(entryName);
                             using (BinaryWriter writer = new BinaryWriter(write_entry.Open()))
                             {
                                 writer.Write((Int32)(-1) * Program.NKK); // write negative value -> throw an error at old GRAL versions to avoid erroneous wind fields
@@ -520,71 +493,53 @@ namespace GRAL_2001
                 Console.WriteLine(err);
                 ProgramWriters.LogfileProblemreportWrite(err);
 
-                // delete corrupt flowfield file
-                if (File.Exists(GRALflowfield))
-                {
-                    try
-                    {
-                        File.Delete(GRALflowfield);
-                    }
-                    catch { }
-                }
                 throw new IOException(err, e);
             }
         }
 
-        public static void WriteGRALGeometries()
+        internal static void WriteGeometryFile(string target)
         {
-            if (File.Exists("GRAL_FlowFields.txt") == true)
+            string temp = target + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            try
             {
-                //write geometry data
-                string GRALgeom = "GRAL_geometries.txt";
-                try
+                using (BinaryWriter writer = new BinaryWriter(File.Open(temp, FileMode.CreateNew)))
                 {
-                    using (BinaryWriter writer = new BinaryWriter(File.Open(GRALgeom, FileMode.Create)))
+                    writer.Write((Int32)Program.NKK);
+                    writer.Write((Int32)Program.NJJ);
+                    writer.Write((Int32)Program.NII);
+                    writer.Write((Int32)Program.IKOOAGRAL);
+                    writer.Write((Int32)Program.JKOOAGRAL);
+                    writer.Write((float)Program.DZK[1]);
+                    writer.Write((float)Program.StretchFF);
+                    if (Program.StretchFF < 0.1)
                     {
-                        writer.Write((Int32)Program.NKK);
-                        writer.Write((Int32)Program.NJJ);
-                        writer.Write((Int32)Program.NII);
-                        writer.Write((Int32)Program.IKOOAGRAL);
-                        writer.Write((Int32)Program.JKOOAGRAL);
-                        writer.Write((float)Program.DZK[1]);
-                        writer.Write((float)Program.StretchFF);
-                        if (Program.StretchFF < 0.1)
+                        writer.Write((int)Program.StretchFlexible.Count);
+                        foreach (float[] stretchflex in Program.StretchFlexible)
                         {
-                            writer.Write((int)Program.StretchFlexible.Count);
-                            foreach (float[] stretchflex in Program.StretchFlexible)
-                            {
-                                writer.Write((float)stretchflex[0]);
-                                writer.Write((float)stretchflex[1]);
-                            }
-                        }
-                        writer.Write((float)Program.AHMIN);
-
-                        for (int i = 1; i <= Program.NII + 1; i++)
-                        {
-                            for (int j = 1; j <= Program.NJJ + 1; j++)
-                            {
-                                writer.Write((float)Program.AHK[i][j]);
-                                writer.Write((Int32)Program.KKART[i][j]);
-                                writer.Write((float)Program.BUI_HEIGHT[i][j]);
-                            }
+                            writer.Write((float)stretchflex[0]);
+                            writer.Write((float)stretchflex[1]);
                         }
                     }
+                    writer.Write((float)Program.AHMIN);
 
+                    for (int i = 1; i <= Program.NII + 1; i++)
+                    {
+                        for (int j = 1; j <= Program.NJJ + 1; j++)
+                        {
+                            writer.Write((float)Program.AHK[i][j]);
+                            writer.Write((Int32)Program.KKART[i][j]);
+                            writer.Write((float)Program.BUI_HEIGHT[i][j]);
+                        }
+                    }
                 }
-                catch
-                {
-                    string err = "Error when writing file " + GRALgeom;
-                    Console.WriteLine(err);
-                    ProgramWriters.LogfileProblemreportWrite(err);
 
-                    //                    while (!(Console.KeyAvailable && Console.ReadKey(true).Key == ConsoleKey.Escape)) ;
-                    //                    Environment.Exit(0);
-                }
+                GffCache.Publish(temp, target);
+            }
+            finally
+            {
+                File.Delete(temp);
             }
         }
-
 
     }
 }

@@ -21,7 +21,7 @@ namespace GRAL_2001
         /// <summary>
         /// Pre calculations for flat microscale terrain
         /// </summary>
-        public static void Calculate(int Weathersituation, bool Synchron)
+        public static void Calculate(bool firstLoop, int Weathersituation, bool Synchron)
         {
             if (Synchron)
             {
@@ -177,7 +177,7 @@ namespace GRAL_2001
                                 }
 
                                 Program.AHK[i][j] = Math.Max(Program.HOKART[k], Program.AHK[i][j]);
-                                Program.BUI_HEIGHT[i][j] = Program.AHK[i][j];
+                                if (firstLoop) Program.BUI_HEIGHT[i][j] = Program.AHK[i][j];
                                 Program.KKART[i][j] = Convert.ToInt16(Math.Max(k, Program.KKART[i][j]));
                                 if (Program.CUTK[i][j] > 0)
                                 {

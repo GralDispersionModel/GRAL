@@ -585,7 +585,7 @@ namespace GRAL_2001
                         if (SyncWithMutex != null && SyncWithMutex.WaitOne(4000)) //File access synchronisation across multiple GRAL instances allows for a waiting time of up to 4000 ms.
                         {
                             //in case of complex terrain and/or the presence of buildings some data is written for usage in the GUI (visualization of vertical slices)
-                            WriteClass.WriteGRALGeometries();
+                            if (!wind.GeometryWritten) WriteClass.WriteGRALGeometries();
                             //optional: write building heights as utilized in GRAL
                             WriteClass.WriteBuildingHeights("building_heights.txt", Program.BUI_HEIGHT, "0.0", 1, Program.IKOOAGRAL, Program.JKOOAGRAL);
                             //optional: write sub Domains as utilized in GRAL
@@ -595,7 +595,7 @@ namespace GRAL_2001
                         else
                         {
                             //in case of complex terrain and/or the presence of buildings some data is written for usage in the GUI (visualization of vertical slices)
-                            WriteClass.WriteGRALGeometries();
+                            if (!wind.GeometryWritten) WriteClass.WriteGRALGeometries();
                             //optional: write building heights as utilized in GRAL
                             WriteClass.WriteBuildingHeights("building_heights.txt", Program.BUI_HEIGHT, "0.0", 1, Program.IKOOAGRAL, Program.JKOOAGRAL);
                             //optional: write sub Domains as utilized in GRAL
@@ -723,7 +723,7 @@ namespace GRAL_2001
                     }
 
                     //Correction of concentration volume in each cell and for each gridded receptor 
-                    VolumeCorrection();
+                    VolumeCorrection(hostProcessors);
 
                     //time needed for dispersion computations
                     double CalcTimeDispersion = (Environment.TickCount - dispersionStart) * 0.001;

@@ -304,7 +304,7 @@ namespace GRAL_2001
 
                                 //calculate the surface height, the rasterized building height and the surface index KKART
                                 Program.AHK[i][j] = Math.Max(Program.HOKART[k] + Program.AHMIN, Program.AHK[i][j]);
-                                if (Program.CUTK[i][j] > 0)
+                                if (firstloop && Program.CUTK[i][j] > 0)
                                 {
                                     Program.BUI_HEIGHT[i][j] = (float)Math.Max(Program.AHK[i][j] - Program.AHMIN - _cellHeight, Program.BUI_HEIGHT[i][j]);
                                 }
@@ -598,7 +598,7 @@ namespace GRAL_2001
                                 {
                                     KADVMAX1 = Math.Max(Program.KKART[i][j], KADVMAX1);
                                 }
-                                if ((Program.CUTK[i][j] > 0) && (vertk >= Program.AHKOri[i][j]) && (k > 1))
+                                if (firstloop && Program.CUTK[i][j] > 0 && vertk >= Program.AHKOri[i][j] && k > 1)
                                 {
                                     Program.BUI_HEIGHT[i][j] = (float)Math.Max(Program.AHK[i][j] - (Program.HOKART[k - 1] + Program.AHKOriMin), Program.BUI_HEIGHT[i][j]);
                                 }
