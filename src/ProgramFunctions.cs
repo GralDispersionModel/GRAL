@@ -1007,11 +1007,11 @@ namespace GRAL_2001
         /// <summary>
         /// Volume correction nearby buildings if the flow field grid is smaller than the concentration grid
         /// </summary>
-        private static void VolumeCorrection()
+        private static void VolumeCorrection(int hostProcessors)
         {
             if (Program.BuildingsExist == true)
             {
-                ProgramHelper prgH = new ProgramHelper();
+                var prgH = new ProgramHelper(hostProcessors);
 
                 if (GralDx != DXK || GralDy != DYK) // if flow field grid is smaller than the concentration grid
                 {
@@ -1430,8 +1430,10 @@ namespace GRAL_2001
     /// <summary>
     /// Some helper functions for Program
     /// </summary>
-    class ProgramHelper
+    class ProgramHelper(int hostProcessors)
     {
+        private readonly ParallelOptions correctionOptions = new() { MaxDegreeOfParallelism = hostProcessors };
+
         /// <summary>
         /// Volume correction for a concentration array if GralDx != DXK || GralDy != DYK
         /// </summary>
@@ -1441,7 +1443,7 @@ namespace GRAL_2001
         {
             // double[,] corr = new double[NXL + 1, NYL + 1]; // DEBUG
             // loop over all concentration cells
-            Parallel.For(0, Program.NXL, Program.pOptions, i =>
+            Parallel.For(0, Program.NXL, correctionOptions, i =>
             {
                 double x0 = i * Program.GralDx;
                 double xmax = x0 + Program.GralDx;
@@ -1543,7 +1545,7 @@ namespace GRAL_2001
         {
             // double[,] corr = new double[NXL + 1, NYL + 1]; // DEBUG
             // loop over all concentration cells
-            Parallel.For(0, Program.NXL, Program.pOptions, i =>
+            Parallel.For(0, Program.NXL, correctionOptions, i =>
             {
                 double x0 = i * Program.GralDx;
                 double xmax = x0 + Program.GralDx;
@@ -1619,7 +1621,7 @@ namespace GRAL_2001
             //double[,] corr = new double[Program.NXL + 1, Program.NYL + 1]; // DEBUG
 
             // loop over all concentration cells
-            Parallel.For(0, Program.NXL, Program.pOptions, i =>
+            Parallel.For(0, Program.NXL, correctionOptions, i =>
             {
                 Span<float> HMin = new float[Program.NS];
                 Span<float> HMax = new float[Program.NS];
@@ -1687,7 +1689,7 @@ namespace GRAL_2001
             //double[,] corr = new double[Program.NXL + 1, Program.NYL + 1]; // DEBUG
 
             // loop over all concentration cells
-            Parallel.For(0, Program.NXL, Program.pOptions, i =>
+            Parallel.For(0, Program.NXL, correctionOptions, i =>
             {
                 Span<float> HMin = new float[Program.NS];
                 Span<float> HMax = new float[Program.NS];

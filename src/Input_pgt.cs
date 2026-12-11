@@ -43,7 +43,8 @@ namespace GRAL_2001
 
                     row = new WeatherRow(lineNumber, anemoHeight, TIMESERIES == "0", SECTORWIDTH,
                         Convert.ToSingle(text[0].Replace(".", Program.Decsep)),
-                        Convert.ToSingle(text[1].Replace(".", Program.Decsep)), Convert.ToInt16(text[2]));
+                        Convert.ToSingle(text[1].Replace(".", Program.Decsep)), Convert.ToInt16(text[2]),
+                        Program.ISTATIONAER == Consts.StationaryMode && !string.IsNullOrWhiteSpace(sr.ReadLine()));
                 }
                 return MeteoReadStatus.Success;
             }
@@ -51,7 +52,7 @@ namespace GRAL_2001
         }
 
         internal readonly record struct WeatherRow(int LineNumber, float AnemometerHeight, bool UseSectors,
-            double SectorWidth, float Direction, float Speed, int Stability)
+            double SectorWidth, float Direction, float Speed, int Stability, bool HasFollowingRow)
         {
             // In terrain, CalcMetParams needs the .wnd and optional .scl for this row.
             internal MeteoReadStatus Apply()
