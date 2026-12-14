@@ -190,7 +190,7 @@ namespace GRAL_2001
                                         {
                                             byte[] intbyte = BitConverter.GetBytes((Int16)(
                                                 Math.Max(Int16.MinValue,
-                                                         Math.Min(Int16.MaxValue, Program.UK[i][j][k - 1] * 100))));
+                                                         Math.Min(Int16.MaxValue, MathF.Round(Program.UK[i][j][k - 1] * 100)))));
                                             writeData[z] = intbyte[0];
                                             ++z;
                                             writeData[z] = intbyte[1];
@@ -198,7 +198,7 @@ namespace GRAL_2001
 
                                             intbyte = BitConverter.GetBytes((Int16)(
                                                 Math.Max(Int16.MinValue,
-                                                         Math.Min(Int16.MaxValue, Program.VK[i][j][k - 1] * 100))));
+                                                         Math.Min(Int16.MaxValue, MathF.Round(Program.VK[i][j][k - 1] * 100)))));
                                             writeData[z] = intbyte[0];
                                             ++z;
                                             writeData[z] = intbyte[1];
@@ -206,7 +206,7 @@ namespace GRAL_2001
 
                                             intbyte = BitConverter.GetBytes((Int16)(
                                                 Math.Max(Int16.MinValue,
-                                                         Math.Min(Int16.MaxValue, Program.WK[i][j][k] * 100))));
+                                                         Math.Min(Int16.MaxValue, MathF.Round(Program.WK[i][j][k] * 100)))));
                                             writeData[z] = intbyte[0];
                                             ++z;
                                             writeData[z] = intbyte[1];
@@ -277,7 +277,7 @@ namespace GRAL_2001
                                         Int16 _valInt16 = 0;
                                         for (int j = 1; j < Program.NJJ + 2; j++)
                                         {
-                                            _val = UK_L[j][km] * 100;
+                                            _val = MathF.Round(UK_L[j][km] * 100);
                                             if (_val > Int16.MaxValue)
                                             {
                                                 _valInt16 = Int16.MaxValue;
@@ -297,7 +297,7 @@ namespace GRAL_2001
 
                                         for (int j = 1; j < Program.NJJ + 2; j++)
                                         {
-                                            _val = VK_L[j][km] * 100;
+                                            _val = MathF.Round(VK_L[j][km] * 100);
                                             if (_val > Int16.MaxValue)
                                             {
                                                 _valInt16 = Int16.MaxValue;
@@ -317,7 +317,7 @@ namespace GRAL_2001
 
                                         for (int j = 1; j < Program.NJJ + 2; j++)
                                         {
-                                            _val = WK_L[j][k] * 100;
+                                            _val = MathF.Round(WK_L[j][k] * 100);
                                             if (_val > Int16.MaxValue)
                                             {
                                                 _valInt16 = Int16.MaxValue;
