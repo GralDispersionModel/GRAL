@@ -131,7 +131,6 @@ namespace GRAL_2001
                             Single[] UKS_E_L = Program.UKS[iP1][j];
                             Single[] VKS_S_L = Program.VKS[i][jM1];
                             Single[] VKS_N_L = Program.VKS[i][jP1];
-
                             Single[] UK_L = Program.UK[i][j];
                             Single[] VK_L = Program.VK[i][j];
 

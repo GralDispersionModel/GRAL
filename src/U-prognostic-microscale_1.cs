@@ -134,10 +134,9 @@ namespace GRAL_2001
                             Single[] VKS_N_L = Program.VKS[i][jP1];
                             Single[] WKS_W_L = Program.WKS[iM1][j];
                             Single[] DPMNEW_W_L = Program.DPMNEW[iM1][j];
-
                             Single[] VKS_EN_L = Program.VKS[iP1][jP1];
                             Single[] VKS_ES_L = Program.VKS[iP1][jM1];
-                            Single[] WKS_E_L = Program.WK[iP1][j];
+                            Single[] WKS_E_L = Program.WKS[iP1][j];
                             Single[] VK_L = Program.VK[i][j];
 
                             int Vert_Index_LL = Program.VerticalIndex[i][j];

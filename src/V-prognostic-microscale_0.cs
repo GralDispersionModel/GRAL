@@ -70,11 +70,7 @@ namespace GRAL_2001
                         Single[] VKSim_L = Program.VKS[i - 1][j];
                         Single[] WKSjm_L = Program.WKS[i][j - 1];
                         Single[] DPMNEWjm_L = Program.DPMNEW[i][j - 1];
-
-                        Single[] UKSipjp_L = Program.UKS[i + 1][j + 1];
-                        Single[] UKSimjp_L = Program.UKS[i - 1][j + 1];
-                        Single[] WKSjp_L = Program.WK[i][j + 1];
-                        Single[] UK_L = Program.UK[i][j];
+                        
                         KKART_LL = Program.KKART[i][j];
                         Vert_Index_LL = Program.VerticalIndex[i][j];
                         float Ustern_terrain_helpterm = Program.UsternTerrainHelpterm[i][j];

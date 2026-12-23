@@ -79,7 +79,7 @@ namespace GRAL_2001
                 Vector<float> DDPY;
 
                 Vector<float> UKS_E_LV, UKS_N_LV, UKS_ES_LV, UKS_W_LV, UKS_WS_LV, VK_N_LV, VK_S_LV, VKS_W_LV;
-                Vector<float> VKS_S_LV, WKS_S_LV, WKS_B_LV;
+                Vector<float> VKS_S_LV, WKS_S_LV, WKS_SB_LV;
 
                 Vector<float> WKS_V, VKS_V, UKS_V, DZK_V;
                 Vector<float> DXKDZK, DYKDZK, AP0_V, intern, intern2;
@@ -133,10 +133,9 @@ namespace GRAL_2001
                             Single[] VKS_W_L = Program.VKS[iM1][j];
                             Single[] WKS_S_L = Program.WKS[i][jM1];
                             Single[] DPMNEW_S_L = Program.DPMNEW[i][jM1];
-
                             Single[] UKS_EN_L = Program.UKS[iP1][jP1];
                             Single[] UKS_WN_L = Program.UKS[iM1][jP1];
-                            Single[] WKS_N_L = Program.WK[i][jP1];
+                            Single[] WKS_N_L = Program.WKS[i][jP1];
                             Single[] UK_L = Program.UK[i][j];
 
                             int KKART_LL = Program.KKART[i][j];
@@ -312,7 +311,7 @@ namespace GRAL_2001
                                 UKS_WS_LV = new Vector<float>(UKS_WS_L, k);
                                 VKS_S_LV = new Vector<float>(VKS_S_L, k);
                                 WKS_S_LV = new Vector<float>(WKS_S_L, k);
-                                WKS_B_LV = new Vector<float>(WKS_L, kM1);
+                                WKS_SB_LV = new Vector<float>(WKS_L, kM1);
 
                                 FE = Vect_025 * (UKS_V + UKS_E_LV + UKS_N_LV + UKS_ES_LV) * DYKDZK;
                                 FW = Vect_025 * (UKS_V + UKS_W_LV + UKS_N_LV + UKS_WS_LV) * DYKDZK;
@@ -323,11 +322,11 @@ namespace GRAL_2001
 
                                 if (mask_v_enable)
                                 {
-                                    FB = Vect_025 * (WKS_S_LV + WKS_V + new Vector<float>(WKS_S_L, kM1) + WKS_B_LV) * AREAxy_V * Mask_V;
+                                    FB = Vect_025 * (WKS_S_LV + WKS_V + new Vector<float>(WKS_S_L, kM1) + WKS_SB_LV) * AREAxy_V * Mask_V;
                                 }
                                 else if (k > KKART_LL_P1) // otherwise k < KKART_LL_P1 and FB=0!
                                 {
-                                    FB = Vect_025 * (WKS_S_LV + WKS_V + new Vector<float>(WKS_S_L, kM1) + WKS_B_LV) * AREAxy_V;
+                                    FB = Vect_025 * (WKS_S_LV + WKS_V + new Vector<float>(WKS_S_L, kM1) + WKS_SB_LV) * AREAxy_V;
                                 }
 
                                 //PECLET NUMBERS
@@ -451,9 +450,9 @@ namespace GRAL_2001
                                     DUDYE = (Vect_05 * (new Vector<float>(UKS_EN_L, k) + UKS_E_LV) - Vect_05 * (UKS_E_LV + UKS_ES_LV)) * DXKDZK;
                                     DUDYW = (Vect_05 * (new Vector<float>(UKS_WN_L, k) + UKS_W_LV) - Vect_05 * (UKS_W_LV + UKS_WS_LV)) * DXKDZK;
                                     DWDYT = (Vect_05 * (new Vector<float>(WKS_N_L, k) + WKS_V) - Vect_05 * (WKS_V + WKS_S_LV)) * AREAxy_V;
-                                    DWDYB = (Vect_05 * (new Vector<float>(WKS_N_L, kM1) + WKS_B_LV) - Vect_05 * (WKS_B_LV + WKS_S_LV)) * AREAxy_V;
+                                    DWDYB = (Vect_05 * (new Vector<float>(WKS_N_L, kM1) + WKS_SB_LV) - Vect_05 * (WKS_SB_LV + new Vector<float>(WKS_S_L, kM1))) * AREAxy_V;
 
-                                    if (mask_v_enable) // compute ADD_DIFF and add to DIMW
+                                    if (mask_v_enable) // compute ADD_DIFF and add to DIMV
                                     {
                                         DIMV += VIS / DXK_V * (DUDYE - DUDYW + DVDYN - DVDYS + DWDYT - DWDYB) * Mask_V;
                                     }

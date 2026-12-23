@@ -122,15 +122,10 @@ namespace GRAL_2001
                             Single[] VKS_L = Program.VKS[i][j];
                             Single[] WKS_L = Program.WKS[i][j];
                             Single[] DPMNEW_L = Program.DPMNEW[i][j];
-                            Single[] VK_W_L = Program.VK[iM1][j];
-                            Single[] VK_E_L = Program.VK[iP1][j];
-                            Single[] VK_S_L = Program.VK[i][jM1];
-                            Single[] VK_N_L = Program.VK[i][jP1];
                             Single[] UKS_W_L = Program.UKS[iM1][j];
                             Single[] UKS_E_L = Program.UKS[iP1][j];
                             Single[] VKS_S_L = Program.VKS[i][jM1];
                             Single[] VKS_N_L = Program.VKS[i][jP1];
-
                             Single[] UK_L = Program.UK[i][j];
                             Single[] VK_L = Program.VK[i][j];
 
@@ -385,14 +380,13 @@ namespace GRAL_2001
                                 //additional terms of the eddy-viscosity model
                                 if (k > KKART_LL_P1)
                                 {
-                                    DUDZE = Avx512F.Multiply(Avx512F.Multiply(Vect_05, (Vector512.LoadUnsafe<float>(ref MemoryMarshal.GetArrayDataReference(UKS_L), (uint) kP1) + UKS_V) - Avx512F.Multiply(Vect_05, (UKS_V + UKS_M_V))), DYKDZK);
-                                    DUDZW = Avx512F.Multiply(Avx512F.Multiply(Vect_05, (Vector512.LoadUnsafe<float>(ref MemoryMarshal.GetArrayDataReference(UKS_W_L), (uint) kP1) + UKS_W_LV) - Avx512F.Multiply(Vect_05, (UKS_W_LV + UKS_WB_LV))), DYKDZK);
-                                    DVDZN = Avx512F.Multiply(Avx512F.Multiply(Vect_05, (Vector512.LoadUnsafe<float>(ref MemoryMarshal.GetArrayDataReference(VKS_L), (uint)kP1) + VKS_V) - Avx512F.Multiply(Vect_05, (VKS_V + VKS_M_V))), DXKDZK);
-                                    DVDZS = Avx512F.Multiply(Avx512F.Multiply(Vect_05, (Vector512.LoadUnsafe<float>(ref MemoryMarshal.GetArrayDataReference(VKS_S_L), (uint)kP1) + VKS_S_LV) - Avx512F.Multiply(Vect_05, (VKS_S_LV + VKS_SB_LV))), DXKDZK);
-                                    DWDZT = Avx512F.Multiply((Vector512.LoadUnsafe<float>(ref MemoryMarshal.GetArrayDataReference(WK_L), (uint) kP1) - WK_LV), AREAxy_V);
-                                    DWDZB = Avx512F.Multiply((WK_LV - Vector512.LoadUnsafe<float>(ref MemoryMarshal.GetArrayDataReference(WK_L), (uint) kM1)), AREAxy_V);
-
-                                    DIMW = Avx512F.Add(DIMW, Avx512F.Multiply(Avx512F.Multiply(Avx512F.Divide(VIS, DZK_V), (DUDZE - DUDZW + DVDZN - DVDZS + DWDZT - DWDZB)), Mask_V));
+                                        DUDZE = (Vect_05 * (Vector512.LoadUnsafe(ref MemoryMarshal.GetArrayDataReference(UKS_L), (uint)kP1) + UKS_V) - Vect_05 * (UKS_V + UKS_M_V)) * DYKDZK;
+                                        DUDZW = (Vect_05 * (Vector512.LoadUnsafe(ref MemoryMarshal.GetArrayDataReference(UKS_W_L), (uint)kP1) + UKS_W_LV) - Vect_05 * (UKS_W_LV + UKS_WB_LV)) * DYKDZK;
+                                        DVDZN = (Vect_05 * (Vector512.LoadUnsafe(ref MemoryMarshal.GetArrayDataReference(VKS_L), (uint)kP1) + VKS_V) - Vect_05 * (VKS_V + VKS_M_V)) * DXKDZK;
+                                        DVDZS = (Vect_05 * (Vector512.LoadUnsafe(ref MemoryMarshal.GetArrayDataReference(VKS_S_L), (uint)kP1) + VKS_S_LV) - Vect_05 * (VKS_S_LV + VKS_SB_LV)) * DXKDZK;
+                                        DWDZT = (Vector512.LoadUnsafe(ref MemoryMarshal.GetArrayDataReference(WK_L), (uint)kP1) - WK_LV) * AREAxy_V;
+                                        DWDZB = (WK_LV - Vector512.LoadUnsafe(ref MemoryMarshal.GetArrayDataReference(WK_L), (uint)kM1)) * AREAxy_V;
+                                        DIMW += (VIS / DZK_V) * (DUDZE - DUDZW + DVDZN - DVDZS + DWDZT - DWDZB) * Mask_V;
                                 }
 
                                 //RECURRENCE FORMULA

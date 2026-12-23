@@ -70,10 +70,9 @@ namespace GRAL_2001
                         Single[] UKSip_L = Program.UKS[i + 1][j];
                         Single[] VKSjm_L = Program.VKS[i][j - 1];
                         Single[] VKSjp_L = Program.VKS[i][j + 1];
-
-
                         Single[] UK_L = Program.UK[i][j];
                         Single[] VK_L = Program.VK[i][j];
+                        
                         KKART_LL = Program.KKART[i][j];
                         Vert_Index_LL = Program.VerticalIndex[i][j];
 

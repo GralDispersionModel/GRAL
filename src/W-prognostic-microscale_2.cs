@@ -61,17 +61,13 @@ namespace GRAL_2001
                         Single[] VKS_L = Program.VKS[i][j];
                         Single[] WKS_L = Program.WKS[i][j];
                         Single[] DPMNEW_L = Program.DPMNEW[i][j];
-                        Single[] VKim_L = Program.VK[i - 1][j];
-                        Single[] VKip_L = Program.VK[i + 1][j];
-                        Single[] VKjm_L = Program.VK[i][j - 1];
-                        Single[] VKjp_L = Program.VK[i][j + 1];
                         Single[] UKSim_L = Program.UKS[i - 1][j];
                         Single[] UKSip_L = Program.UKS[i + 1][j];
                         Single[] VKSjm_L = Program.VKS[i][j - 1];
                         Single[] VKSjp_L = Program.VKS[i][j + 1];
-
                         Single[] UK_L = Program.UK[i][j];
                         Single[] VK_L = Program.VK[i][j];
+
                         KKART_LL = Program.KKART[i][j];
                         Vert_Index_LL = Program.VerticalIndex[i][j];
 

@@ -137,10 +137,9 @@ namespace GRAL_2001
                             Single[] VKS_W_L = Program.VKS[iM1][j];
                             Single[] WKS_S_L = Program.WKS[i][jM1];
                             Single[] DPMNEW_S_L = Program.DPMNEW[i][jM1];
-
                             Single[] UKS_EN_L = Program.UKS[iP1][jP1];
                             Single[] UKS_WN_L = Program.UKS[iM1][jP1];
-                            Single[] WKS_N_L = Program.WK[i][jP1];
+                            Single[] WKS_N_L = Program.WKS[i][jP1];
                             Single[] UK_L = Program.UK[i][j];
 
                             int KKART_LL = Program.KKART[i][j];
@@ -458,7 +457,7 @@ namespace GRAL_2001
                                     DUDYE = (Vect_05 * (Vector512.LoadUnsafe<float>(ref MemoryMarshal.GetArrayDataReference(UKS_EN_L), (uint) k) + UKS_E_LV) - Vect_05 * (UKS_E_LV + UKS_ES_LV)) * DXKDZK;
                                     DUDYW = (Vect_05 * (Vector512.LoadUnsafe<float>(ref MemoryMarshal.GetArrayDataReference(UKS_WN_L), (uint) k) + UKS_W_LV) - Vect_05 * (UKS_W_LV + UKS_WS_LV)) * DXKDZK;
                                     DWDYT = (Vect_05 * (Vector512.LoadUnsafe<float>(ref MemoryMarshal.GetArrayDataReference(WKS_N_L), (uint) k) + WKS_V) - Vect_05 * (WKS_V + WKS_S_LV)) * AREAxy_V;
-                                    DWDYB = (Vect_05 * (Vector512.LoadUnsafe<float>(ref MemoryMarshal.GetArrayDataReference(WKS_N_L), (uint) kM1) + WKS_B_LV) - Vect_05 * (WKS_B_LV + WKS_S_LV)) * AREAxy_V;
+                                    DWDYB = (Vect_05 * (Vector512.LoadUnsafe<float>(ref MemoryMarshal.GetArrayDataReference(WKS_N_L), (uint) kM1) + WKS_B_LV) - Vect_05 * (WKS_B_LV + Vector512.LoadUnsafe<float>(ref MemoryMarshal.GetArrayDataReference(WKS_S_L), (uint)kM1))) * AREAxy_V;
 
                                     DIMV += VIS / DXK_V * (DUDYE - DUDYW + DVDYN - DVDYS + DWDYT - DWDYB) * Mask_V;
                                 }
