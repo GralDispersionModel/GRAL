@@ -14,6 +14,16 @@ Atmospheric dispersion modeling in complex terrain and low-wind conditions remai
 - **Mesoscale coupling:** Can be linked with the prognostic wind-field model **GRAMM** to represent larger-scale topography.
 - **Open-source GUI:** Paired with a free, open-source graphical user interface for parameter setup, visualization, and input/output checks: [GralDispersionModel/GUI](https://github.com/GralDispersionModel/GUI).
 
+## Source types
+
+GRAL supports the following emission source representations:
+
+- **Vertical point sources** with plume rise
+- **Horizontal point sources** with horizontal exit velocity and plume rise
+- **Area sources** with vertical extension
+- **Line sources** with vertical extension
+- **Tunnel portals** with horizontal exit velocity and exhaust temperatures differing from ambient conditions
+
 ## Background & History
 
 Development began in **1999** at **Graz University of Technology** (Institute for Internal Combustion Engines and Thermodynamics). Further development was carried out by **Dr. Dietmar Oettl** (Office of the Provincial Government of Styria, 2006–2020) and Markus Kuntner (since 2016), Austria. In **2019**, the decision was made to publish GRAL as open source. <br>In **2026**, **Young-il Park (Incheon National University)** contributed major extensions and bug fixes, including GPU support.
