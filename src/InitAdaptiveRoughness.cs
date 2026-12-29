@@ -75,7 +75,7 @@ namespace GRAL_2001
                 {
                     if (TempArray[i][j] > 1)
                     {
-                        float val = MathF.Log10(TempArray[i][j]); //roughness from building height
+                        float val = MathF.Log10(TempArray[i][j]) * 0.5F ; //roughness from building height
                         max = MathF.Max(max, val);
                         Program.Z0Gral[i][j] = MathF.Min(AdaptiveRoughnessMax, val);
                     }
@@ -86,6 +86,7 @@ namespace GRAL_2001
             //Filter Roughness
             Program.Z0Gral = fil.LowPassGaussian(Program.Z0Gral, Program.DXK, 40, max); // scale with max
             
+            /*
             //roughness length for building walls
             float buildingZ0 = 0.01F;
             if (File.Exists("building_roughness.txt") == true)
@@ -100,23 +101,26 @@ namespace GRAL_2001
                 catch
                 { }
             }
-            
+            */
+           
             //Set Roughness within buildings to building wall value and clear TempArray
             for (int i = 0; i <= NII; i++)
             {
                 for (int j = 0; j <= NJJ; j++)
                 {
+                    /*
                     if (TempArray[i][j] > Program.Z0Gral[i][j] * 2)
                     {
                         Program.Z0Gral[i][j] = buildingZ0;
                     } 
+                    */
                     TempArray[i][j] = 0;
                 }
             }
-
+            
             // Read vegetation heigth, limit vegetation roughness to 1.3 m and combine with building roughness
             ReaderClass.ReadVegetationDomain(TempArray);
-            //Limit vegetation to 1.5
+            //Limit vegetation to 1.3
             for (int i = 0; i <= NII; i++)
             {
                 for (int j = 0; j <= NJJ; j++)
@@ -125,7 +129,7 @@ namespace GRAL_2001
                 }
             }
 
-            // Filter vegetation array
+            // Filter TempArray
             TempArray = fil.LowPassGaussian(TempArray, Program.DXK, 15, 0); // no scale
             fil = null;
 
