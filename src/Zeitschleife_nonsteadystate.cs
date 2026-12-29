@@ -486,7 +486,7 @@ namespace GRAL_2001
                 {
                     velz = 0.01F;
                 }
-
+                /*
                 short _kkart = Program.KKART[FFCellX][FFCellY];
                 //solid wall west of the particle
                 if ((Program.KKART[FFCellX - 1][FFCellY] > _kkart) && (IndexK <= Program.KKART[FFCellX - 1][FFCellY]) && (Program.CUTK[FFCellX - 1][FFCellY] > 0))
@@ -516,6 +516,7 @@ namespace GRAL_2001
                 else
                 {
                 }
+                */
 
                 zcoord_nteil += (velz + UZint) * idt;
                 velzold = velz;

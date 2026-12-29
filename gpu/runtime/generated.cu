@@ -1551,22 +1551,6 @@ velz_192 = acc_191 * idt_86 + sqrtf((float)(P.C0z * eps_175 * idt_86)) * zahl1_4
 if (velz_192 == 0) {
 velz_192 = 0.01F;
 }
-_kkart_193 = P.KKART[FFCellX_39][FFCellY_40];
-if ((P.KKART[FFCellX_39 - 1][FFCellY_40] > _kkart_193) && (IndexK_114 <= P.KKART[FFCellX_39 - 1][FFCellY_40]) && (P.CUTK[FFCellX_39 - 1][FFCellY_40] > 0)) {
-velz_192 += velz_192 / gral_abs((float)(velz_192)) * 0.67F * Program_FloatMax(-P.UK[FFCellX_39 + 1][FFCellY_40][IndexK_114],0);
-}
-if ((P.KKART[FFCellX_39 + 1][FFCellY_40] > _kkart_193) && (IndexK_114 <= P.KKART[FFCellX_39 + 1][FFCellY_40]) && (P.CUTK[FFCellX_39 + 1][FFCellY_40] > 0)) {
-velz_192 += velz_192 / gral_abs((float)(velz_192)) * 0.67F * Program_FloatMax(P.UK[FFCellX_39][FFCellY_40][IndexK_114],0);
-}
-if ((P.KKART[FFCellX_39][FFCellY_40 - 1] > _kkart_193) && (IndexK_114 <= P.KKART[FFCellX_39][FFCellY_40 - 1]) && (P.CUTK[FFCellX_39][FFCellY_40 - 1] > 0)) {
-velz_192 += velz_192 / gral_abs((float)(velz_192)) * 0.67F * Program_FloatMax(-P.VK[FFCellX_39][FFCellY_40 + 1][IndexK_114],0);
-}
-if ((P.KKART[FFCellX_39][FFCellY_40 + 1] > _kkart_193) && (IndexK_114 <= P.KKART[FFCellX_39][FFCellY_40 + 1]) && (P.CUTK[FFCellX_39][FFCellY_40 + 1] > 0)) {
-velz_192 += velz_192 / gral_abs((float)(velz_192)) * 0.67F * Program_FloatMax(P.VK[FFCellX_39][FFCellY_40][IndexK_114],0);
-}
-if (ObLength_168 >= 0) {
-} else {
-}
 if (SourceType_54 == (0) && wpHurley_24 > 0) {
 DeltaZHurley_26 = 0;
 SigmaUpHurley_27 = 0;
@@ -3408,22 +3392,6 @@ zahl1_9 = sqrtf((float)(-2.0f * logf((float)(u1_rg_11)))) * sinf((float)((6.2831
 velz_130 = acc_129 * idt_62 + sqrtf((float)(P.C0z * eps_113 * idt_62)) * zahl1_9 + velzold_101;
 if (velz_130 == 0) {
 velz_130 = 0.01F;
-}
-_kkart_131 = P.KKART[FFCellX_84][FFCellY_85];
-if ((P.KKART[FFCellX_84 - 1][FFCellY_85] > _kkart_131) && (IndexK_91 <= P.KKART[FFCellX_84 - 1][FFCellY_85]) && (P.CUTK[FFCellX_84 - 1][FFCellY_85] > 0)) {
-velz_130 += velz_130 / gral_abs((float)(velz_130)) * 0.67F * Program_FloatMax(-P.UK[FFCellX_84 + 1][FFCellY_85][IndexK_91],0);
-}
-if ((P.KKART[FFCellX_84 + 1][FFCellY_85] > _kkart_131) && (IndexK_91 <= P.KKART[FFCellX_84 + 1][FFCellY_85]) && (P.CUTK[FFCellX_84 + 1][FFCellY_85] > 0)) {
-velz_130 += velz_130 / gral_abs((float)(velz_130)) * 0.67F * Program_FloatMax(P.UK[FFCellX_84][FFCellY_85][IndexK_91],0);
-}
-if ((P.KKART[FFCellX_84][FFCellY_85 - 1] > _kkart_131) && (IndexK_91 <= P.KKART[FFCellX_84][FFCellY_85 - 1]) && (P.CUTK[FFCellX_84][FFCellY_85 - 1] > 0)) {
-velz_130 += velz_130 / gral_abs((float)(velz_130)) * 0.67F * Program_FloatMax(-P.VK[FFCellX_84][FFCellY_85 + 1][IndexK_91],0);
-}
-if ((P.KKART[FFCellX_84][FFCellY_85 + 1] > _kkart_131) && (IndexK_91 <= P.KKART[FFCellX_84][FFCellY_85 + 1]) && (P.CUTK[FFCellX_84][FFCellY_85 + 1] > 0)) {
-velz_130 += velz_130 / gral_abs((float)(velz_130)) * 0.67F * Program_FloatMax(P.VK[FFCellX_84][FFCellY_85][IndexK_91],0);
-}
-if (ObLength_106 >= 0) {
-} else {
 }
 {zcoord_nteil_14 += (velz_130 + UZint_90) * idt_62;}
 velzold_101 = velz_130;

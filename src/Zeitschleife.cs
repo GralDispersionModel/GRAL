@@ -723,6 +723,7 @@ namespace GRAL_2001
                 zahl1 = MathF.Sqrt(-2F * MathF.Log(u1_rg)) * MathF.Sin(Pi2F * (u_rg + 1) * RNG_Const);
                 float velz = acc * idt + MathF.Sqrt(Program.C0z * eps * idt) * zahl1 + velzold;
 
+                /*
                 //******************************************************************************************************************** OETTL, 31 AUG 2016
                 //in adjecent cells to vertical solid walls, turbulent velocities are only allowed in the direction away from the wall
                 if (velz == 0)
@@ -759,6 +760,7 @@ namespace GRAL_2001
                 else
                 {
                 }
+                */
 
                 //bouyancy effects for plume rise
                 if (SourceType == Consts.SourceTypePoint && wpHurley > 0)
